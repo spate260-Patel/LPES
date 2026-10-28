@@ -1,0 +1,13 @@
+# Python 3.10, CUDA 12.4 (ASU Sol A100)
+# pip install torch==2.4.0 --index-url https://download.pytorch.org/whl/cu124
+# pip install dgl -f https://data.dgl.ai/wheels/torch-2.4/cu124/repo.html
+# pip install --no-deps pyhealth==1.1.6
+torch==2.4.0
+dgl==2.4.0
+pandas==2.2.2
+numpy==1.26.4
+pyarrow
+scipy
+scikit-learn
+transformers==4.44.2
+tqdm

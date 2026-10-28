@@ -1,0 +1,96 @@
+# MiGHT-EHR Replication (MIMIC-IV 3.1)
+
+From-scratch replication of **MiGHT-EHR: A Multi-task Graph Transformer for Heterogeneous Temporal EHRs**
+(Rayas, Wang, Turaga). It serves as the baseline for our follow-up research.
+
+We build two versions of the same model:
+
+| Version | What it is |
+|---|---|
+| **faithful** | Copies the paper exactly, including its evaluation flaws |
+| **leakfree** | Same model with the data leaks removed. **This is our real baseline.** |
+
+> **Data is NOT in this repo.** MIMIC-IV is credentialed data (PhysioNet DUA). Every teammate must
+> have their own PhysioNet access. Never commit anything from `dataset/`, `processed/`, `ckpt/`,
+> `results/` or `logs/` (blocked by `.gitignore`).
+
+## Folder layout (on ASU Sol)
+To use another location: `export MIGHTEHR_BASE=/your/path`.
+
+## Setup (once)
+
+```bash
+module load mamba/latest
+mamba create -n mightehr -c conda-forge python=3.10 -y && source activate mightehr
+pip install torch==2.4.0 --index-url https://download.pytorch.org/whl/cu124
+pip install dgl -f https://data.dgl.ai/wheels/torch-2.4/cu124/repo.html
+pip install -r requirements.txt && pip install --no-deps pyhealth==1.1.6
+# DGL needs the conda C++ library on Sol:
+mamba install -n mightehr -c conda-forge libstdcxx-ng -y
+conda env config vars set -n mightehr LD_LIBRARY_PATH=$CONDA_PREFIX/lib DGLBACKEND=pytorch
+```
+
+## Pipeline (run in order)
+
+| # | Script | Output | Hardware |
+|---|---|---|---|
+| 1 | `src/step1_preprocess.py` | visits, ICD->CCS codes, NDC drugs, concept text | CPU, ~30 GB, 2 min |
+| 2 | `src/step2_labels.py` | 4 task labels + faithful (90/10 visit) and leak-free (80/10/10 patient) splits | CPU, 2 min |
+| 3 | `src/step3_graph.py` | `graph_faithful.bin`, `graph_leakfree.bin` (5 node types, 18 relations, NPMI) | CPU, 64 GB, 5 min |
+| 4 | `src/step4_concept_feats.py` | Bio_ClinicalBERT + PCA-128 concept features | GPU, 2 min |
+| 5 | `src/step5_transe.py --mode faithful` and `--mode leakfree` | TransE patient/visit features | GPU, 5 min each |
+| 6 | `sbatch --export=MODE=faithful src/run_train.sh` (or `MODE=leakfree`) | model training with DB-MTL | A100, ~2 min/epoch |
+| 7 | `src/evaluate.py --mode faithful` (or `leakfree`) | metrics table, Δp vs MulT-EHR, calibration | CPU |
+
+`model.py` = the encoder (Eqs 5–12). `data.py` = subgraph batcher (history visits + 2-hop sampling).
+
+**Sol notes:** class QOS allows 960 GPU-minutes in flight per user and 24 h per job, so `run_train.sh`
+trains in pieces (`--time_budget_min`) and resubmits itself, resuming from `ckpt/<mode>_last.pt`.
+Edit the `#SBATCH -A` (account) and `#SBATCH -o` (log path) lines to your own before submitting.
+
+## Reproduction check vs the paper
+
+| Item | Ours | Paper |
+|---|---|---|
+| Patients / visits | 223,452 / 546,028 | exact |
+| Diagnosis / procedure / drug nodes | 280 / 231 / 6,588 | exact |
+| Membership + next_visit + NPMI edge counts (Table 6) | all match | exact |
+| LoS / drug-rec observations | 277,438 / 187,224 | exact |
+| Mortality / readmission observations | 163,290 | 160,388 (1.8% off) |
+| Drug labels | 530 (ATC-4) | 556 |
+
+## Results so far (MIMIC-IV test AUROC, from training logs)
+
+| Task | Paper MiGHT-EHR | Ours faithful | Ours leak-free |
+|---|---|---|---|
+| Mortality | 78.84 | ~89–90 | ~71 |
+| Readmission | 83.73 | ~66–67 | ~60 |
+| Length of stay | 79.26 | ~83.6 | ~79 |
+| Drug rec. AUROC / AUPR | 97.00 / 68.75 | 98.7 / 88.2 | 95.4 / 66.0 |
+| **Mean AUROC** | – | **0.847** (epoch 195) | **0.779** (val-selected, epoch 70) |
+
+Both runs overfit after the best epoch. Final numbers come from `evaluate.py`.
+
+## Data leaks in the original protocol (fixed in `leakfree`)
+
+| # | Leak | Fix |
+|---|---|---|
+| 1 | Target visit is linked to its own prescriptions = the drug-rec labels | hide target visit's `prescribed` edges when sampling |
+| 2 | visit → patient → future visit reveals whether/what the next visit is (mortality, readmission labels) | drop `makes`/`made_by` relations |
+| 3 | TransE features trained on all edges incl. future and test | TransE on own `diagnosed` + `treated` only; patients = 0 |
+| 4 | NPMI co-occurrence edges computed with test visits | NPMI on train visits only |
+| 5 | Visit-level split: 75.8% of test visits belong to training patients | patient-level 80/10/10 split |
+| 6 | Best checkpoint chosen on the test set | select on validation |
+
+Also: leak-free uses per-patient relative time (days since first visit) instead of a global
+timeline, since MIMIC shifts dates per patient; concept nodes only aggregate training visits.
+
+## Choices the paper does not specify
+
+- Drug labels at ATC level 4; NDC "0" kept as a node (the paper's 6,588 count includes it).
+- Neighbour sampling: all in-edges into visits, 10 per relation into other nodes.
+- Drug temperature: T = 0.1^(epoch/100), floor 0.1.
+- One shared PCA over all concept types; concept features scaled to mean norm 1.
+- Labels follow PyHealth: mortality = next visit's in-hospital death; readmission = next admission
+  within 15 days (admit-to-admit); LoS = 10 PyHealth buckets. Clinical variants
+  (`y_mort_inhosp`, `y_readm30`) are also saved in `labels.parquet`.

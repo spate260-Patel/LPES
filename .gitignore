@@ -1,0 +1,23 @@
+# ---- NEVER commit MIMIC data or anything derived from it (PhysioNet DUA) ----
+/dataset
+/processed
+/ckpt
+/results
+/logs
+/notebooks
+/_archive
+*.csv
+*.csv.gz
+*.parquet
+*.pt
+*.bin
+*.pkl
+*.npz
+*.out
+*.zip
+# ---- python / jupyter ----
+__pycache__/
+.ipynb_checkpoints/
+
+# conda package cache
+.conda/
