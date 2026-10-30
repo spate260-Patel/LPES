@@ -59,17 +59,22 @@ Edit the `#SBATCH -A` (account) and `#SBATCH -o` (log path) lines to your own be
 | Mortality / readmission observations | 163,290 | 160,388 (1.8% off) |
 | Drug labels | 530 (ATC-4) | 556 |
 
-## Results so far (MIMIC-IV test AUROC, from training logs)
+## Results (MIMIC-IV test, %, from evaluate.py)
 
-| Task | Paper MiGHT-EHR | Ours faithful | Ours leak-free |
+| Metric | Paper MiGHT-EHR | Ours faithful (test-selected, ep 195) | Ours leak-free (val-selected, ep 70) |
 |---|---|---|---|
-| Mortality | 78.84 | ~89–90 | ~71 |
-| Readmission | 83.73 | ~66–67 | ~60 |
-| Length of stay | 79.26 | ~83.6 | ~79 |
-| Drug rec. AUROC / AUPR | 97.00 / 68.75 | 98.7 / 88.2 | 95.4 / 66.0 |
-| **Mean AUROC** | – | **0.847** (epoch 195) | **0.779** (val-selected, epoch 70) |
+| Mortality AUROC / AUPR | 78.84 / 8.71 | 90.26 / 29.01 | 77.20 / 8.41 |
+| Readmission AUROC / AUPR | 83.73 / 85.50 | 67.02 / 26.06 | 63.36 / 23.13 |
+| LoS Acc / AUROC / F1 | 39.16 / 79.26 / 38.88 | 40.30 / 83.28 / 36.17 | 35.71 / 78.31 / 31.63 |
+| Drug AUROC / Jaccard / AUPR | 97.00 / 40.81 / 68.75 | 98.27 / 63.10 / 83.80 | 94.85 / 44.74 / 63.62 |
+| **Mean AUROC** | **84.71** | **84.71** | **78.43** |
+| ECE mortality / readmission | 0.461 / 0.241 | 0.058 / 0.046 | 0.060 / 0.156 |
 
-Both runs overfit after the best epoch. Final numbers come from `evaluate.py`.
+- The faithful protocol inflates mortality (AUPR 3x) and drug recommendation (AUPR +15) through leakage.
+- Leak-free numbers match the paper on mortality, LoS and drug AUROC; **leak-free = our baseline (78.43)**.
+- Readmission cannot be matched: the paper's AUPR ~ AUROC implies a ~50% positive test set, unlike
+  PyHealth's 15-day label (14% positive).
+- Prior correction (undo balanced training) lowers mortality ECE to 0.003 (faithful 0.007).
 
 ## Data leaks in the original protocol (fixed in `leakfree`)
 
