@@ -99,3 +99,10 @@ timeline, since MIMIC shifts dates per patient; concept nodes only aggregate tra
 - Labels follow PyHealth: mortality = next visit's in-hospital death; readmission = next admission
   within 15 days (admit-to-admit); LoS = 10 PyHealth buckets. Clinical variants
   (`y_mort_inhosp`, `y_readm30`) are also saved in `labels.parquet`.
+
+## v2: improved model (src/newmodel)
+
+On the same test visits, v2 raises mean AUROC from **78.39 (v1 leak-free) to 81.37 (+2.98)**,
+with statistically significant gains on all four tasks (mortality +2.7, readmission +3.8,
+length of stay +3.9, drug recommendation +1.5 AUROC / +5.2 AUPR).
+Details: [src/newmodel/README.md](src/newmodel/README.md).
