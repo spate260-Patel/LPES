@@ -14,6 +14,9 @@ for k, t, dv in [("epochs", int, 300), ("lr", float, 5e-4), ("wd", float, 1e-5),
                  ("seed", int, 612), ("max_steps", int, 0), ("time_budget_min", float, 0.0)]:
     ap.add_argument(f"--{k}", type=t, default=dv)
 ap.add_argument("--tag", default=""); ap.add_argument("--resume", action="store_true")
+for f in ["no_labs", "no_clinical", "core_train", "no_npmi_w", "no_gap"]:
+    ap.add_argument(f"--{f}", action="store_true")
+ap.add_argument("--cfeats", default="concept_feats_v2.pt"); ap.add_argument("--drop_rels", default="")
 args = ap.parse_args()
 def log(*a): print(time.strftime("%H:%M:%S"), *a, flush=True)
 torch.manual_seed(args.seed); np.random.seed(args.seed)
@@ -28,11 +31,23 @@ log("args:", vars(args))
 # ---------------- data ----------------
 lab = pd.read_parquet(f"{P2}/labels_v2.parquet"); V = len(lab)
 g = dgl.load_graphs(f"{P2}/graph_v2.bin")[0][0]
+if args.drop_rels:
+    _drop = set(args.drop_rels.split(","))
+    g = dgl.edge_type_subgraph(g, [c for c in g.canonical_etypes if c[1] not in _drop])
+    log("ablation: dropped relations", sorted(_drop), "->", len(g.canonical_etypes), "relations left")
 vf = torch.load(f"{P2}/visit_feats_v2.pt", weights_only=False)
 tre = torch.load(f"{P}/feats_leakfree.pt", weights_only=False)["visit"]
-vx = torch.cat([tre.float(), vf["x"].float()], 1)
-cf = torch.load(f"{P2}/concept_feats_v2.pt", weights_only=False)
+_names = list(vf["names"])
+if args.no_clinical: _keep = []
+elif args.no_labs: _keep = [i for i, n in enumerate(_names) if not (n.startswith("lab_") or n == "no_labs")]
+else: _keep = list(range(len(_names)))
+vx = torch.cat([tre.float(), vf["x"].float()[:, _keep]], 1)
+log(f"ablation: visit features kept {len(_keep)} of {len(_names)} clinical columns")
+cf = torch.load(f"{P2}/{args.cfeats}", weights_only=False)
+log("ablation: concept features from", args.cfeats, "|", cf.get("model", "?"))
 bat = Batcher(g, vx, cf, device=dev, fanout_k=args.fanout, max_hist=args.max_hist)
+if args.no_npmi_w:
+    bat.wtypes = []; log("ablation: NPMI weights OFF")
 log("nodes:", {t: g.num_nodes(t) for t in g.ntypes}, "| visit input dims:", vx.shape[1])
 
 def col(c): return torch.tensor(lab[c].astype("float").fillna(-1).astype(int).values, device=dev)
@@ -45,6 +60,8 @@ DR[torch.tensor(vpos[dl.hadm_id].values, device=dev), torch.tensor(dl.atc4.map(a
 Bm = lambda c: torch.tensor(lab[c].values.astype(bool), device=dev)
 TRM = {"mort": Bm("m_mr"), "readm": Bm("m_mr"), "los": Bm("elig2") & (Y["los"] >= 0), "drug": Bm("m_drug") & DR.any(1)}
 COR = {"mort": Bm("core_mr"), "readm": Bm("core_mr"), "los": Bm("core_los"), "drug": Bm("core_drug") & DR.any(1)}
+if args.core_train:
+    TRM = dict(COR); log("ablation: training and validation on the v1 (core) cohort only")
 SP = {s: torch.tensor(lab.split.values == s, device=dev) for s in ["train", "val", "test"]}
 anyof = lambda Mk: Mk["mort"] | Mk["los"] | Mk["drug"]
 nz = lambda m: torch.nonzero(m).squeeze(1)
@@ -54,7 +71,8 @@ EV = {"val": (nz(anyof(TRM) & SP["val"]), TRM), "test_core": (nz(anyof(COR) & SP
 log(f"drug labels {len(vocab)} | train targets {len(tr_idx):,} | " + " | ".join(f"{k} {len(x[0]):,}" for k, x in EV.items()))
 
 # ---------------- model ----------------
-net = MiGHTv2(g.canonical_etypes, g.ntypes, d_visit_in=vx.shape[1], n_drug=len(vocab), dropout=args.dropout).to(dev)
+net = MiGHTv2(g.canonical_etypes, g.ntypes, d_visit_in=vx.shape[1], n_drug=len(vocab), dropout=args.dropout, use_gap=not args.no_gap).to(dev)
+if args.no_gap: log("ablation: day gaps OFF in history attention")
 log(f"parameters: {sum(p.numel() for p in net.parameters()):,}")
 opt = torch.optim.Adam(net.parameters(), lr=args.lr, weight_decay=args.wd)
 shared = net.shared_params(); head_p = {k: list(net.heads[k].parameters()) for k in TASKS}
@@ -168,3 +186,5 @@ for ep in range(start_ep, args.epochs + 1):
         save_ck(LAST, ep); log(f"time budget reached after epoch {ep}; exiting for resubmission"); sys.exit(3)
 open(f"{OUT}/DONE", "w").write(str(best))
 log(f"done. best val mean AUROC {best:.4f} at epoch {best_ep}")
+
+# ABLATION PATCH v1

@@ -68,15 +68,16 @@ class RelAwareLayer(nn.Module):
 
 class TemporalAttn(nn.Module):
     """Each target visit attends over all its earlier visits; keys/values know the gap in days."""
-    def __init__(self, d):
+    def __init__(self, d, use_gap=True):
         super().__init__()
+        self.use_gap = use_gap
         self.WQ, self.WK, self.WV, self.WO, self.WG = (nn.Linear(d, d) for _ in range(5))
         self.LN, self.d = nn.LayerNorm(d), d
     def forward(self, zt, zp, mask, gap):
         if zp.shape[1] == 0:
             return zt
         B, K, d = zp.shape
-        zk = zp + self.WG(sinusoidal_pe(gap.reshape(-1), d).view(B, K, d))
+        zk = zp + self.WG(sinusoidal_pe(gap.reshape(-1), d).view(B, K, d)) if self.use_gap else zp
         s = (self.WQ(zt).unsqueeze(1) * self.WK(zk)).sum(-1) / math.sqrt(d)
         g = torch.softmax(s.masked_fill(~mask, float("-inf")), -1).nan_to_num(0.0)
         ctx = (g.unsqueeze(-1) * self.WV(zk)).sum(1)
@@ -84,14 +85,14 @@ class TemporalAttn(nn.Module):
         return torch.where(mask.any(1, keepdim=True), out, zt)
 
 class MiGHTv2(nn.Module):
-    def __init__(self, canonical_etypes, ntypes, d_visit_in, n_drug, d_in=128, d=128, H=8, L=2, dropout=0.3):
+    def __init__(self, canonical_etypes, ntypes, d_visit_in, n_drug, d_in=128, d=128, H=8, L=2, dropout=0.3, use_gap=True):
         super().__init__()
         rels = sorted({e for _, e, _ in canonical_etypes})
         self.d = d
         self.inp = nn.ModuleDict({t: (nn.Sequential(nn.LayerNorm(d_visit_in), nn.Linear(d_visit_in, d))
                                       if t == "visit" else nn.Linear(d_in, d)) for t in ntypes})
         self.layers = nn.ModuleList([RelAwareLayer(d, H, list(ntypes), rels, dropout) for _ in range(L)])
-        self.tattn = TemporalAttn(d)
+        self.tattn = TemporalAttn(d, use_gap)
         self.heads = nn.ModuleDict({"mort": nn.Linear(d, 2), "readm": nn.Linear(d, 2),
                                     "los": nn.Linear(d, 10), "drug": nn.Linear(d, n_drug)})
     def forward(self, blocks, x, ew, t_vis, tgt_pos, pred_pos, mask, gap):
@@ -104,3 +105,5 @@ class MiGHTv2(nn.Module):
         return {k: head(zt) for k, head in self.heads.items()}, zt
     def shared_params(self):
         return [p for n, p in self.named_parameters() if not n.startswith("heads.")]
+
+# ABLATION PATCH v1
