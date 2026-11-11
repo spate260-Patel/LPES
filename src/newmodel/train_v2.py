@@ -17,6 +17,7 @@ ap.add_argument("--tag", default=""); ap.add_argument("--resume", action="store_
 for f in ["no_labs", "no_clinical", "core_train", "no_npmi_w", "no_gap"]:
     ap.add_argument(f"--{f}", action="store_true")
 ap.add_argument("--cfeats", default="concept_feats_v2.pt"); ap.add_argument("--drop_rels", default="")
+ap.add_argument("--drop_feats", default="")
 args = ap.parse_args()
 def log(*a): print(time.strftime("%H:%M:%S"), *a, flush=True)
 torch.manual_seed(args.seed); np.random.seed(args.seed)
@@ -41,6 +42,17 @@ _names = list(vf["names"])
 if args.no_clinical: _keep = []
 elif args.no_labs: _keep = [i for i, n in enumerate(_names) if not (n.startswith("lab_") or n == "no_labs")]
 else: _keep = list(range(len(_names)))
+_GROUPS = {"demo": lambda n: n in ("age", "male"),
+           "admit": lambda n: n.startswith("adm_type=") or n.startswith("adm_loc="),
+           "codes": lambda n: n in ("log_n_dx", "log_n_px", "has_px"),
+           "history": lambda n: n in ("log_days_since_prev", "first_visit", "log_n_prev_visits", "log_visits_prev_365d", "log_prev_los"),
+           "labs": lambda n: n.startswith("lab_") or n == "no_labs"}
+_unk = [n for n in _names if not any(f(n) for f in _GROUPS.values())]
+assert not _unk, f"feature columns in no group: {_unk}"
+log("feature groups:", {k: sum(f(n) for n in _names) for k, f in _GROUPS.items()})
+for _gn in [x for x in args.drop_feats.split(",") if x]:
+    _keep = [i for i in _keep if not _GROUPS[_gn](_names[i])]
+    log("ablation: dropped feature group", _gn)
 vx = torch.cat([tre.float(), vf["x"].float()[:, _keep]], 1)
 log(f"ablation: visit features kept {len(_keep)} of {len(_names)} clinical columns")
 cf = torch.load(f"{P2}/{args.cfeats}", weights_only=False)
@@ -188,3 +200,5 @@ open(f"{OUT}/DONE", "w").write(str(best))
 log(f"done. best val mean AUROC {best:.4f} at epoch {best_ep}")
 
 # ABLATION PATCH v1
+
+# BATCH2 PATCH v1
