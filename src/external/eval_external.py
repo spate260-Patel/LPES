@@ -167,7 +167,7 @@ for tag in [t for t in args.tags.split(",")] or [""]:
         json.dump(res, open(f"{OUT}/{name}.json", "w"), indent=1, default=float)
         np.savez(f"{OUT}/pred_{name}.npz", rows=rows, **pr)
         r = res["all|all"]
-        line = (f"{args.data:8s} v2{tag:6s} {vname:17s}" + (f" [neutral: {args.neutral}]" if args.neutral else "") + f" | mort {r['mort_auroc']:.4f} [{r['mort_auroc_ci'][0]:.3f}-{r['mort_auroc_ci'][1]:.3f}] AUPR {r['mort_aupr']:.4f} (base {r['mort_base_rate']:.3f})"
+        line = (f"{args.data:8s} v2{tag:6s} {vname:17s}" + (f" [neutral: {args.neutral}]" if args.neutral else "") + f" | mort {r['mort_auroc']:.4f} {('[%.3f-%.3f]' % tuple(r['mort_auroc_ci'])) if 'mort_auroc_ci' in r else ''} AUPR {r['mort_aupr']:.4f} (base {r['mort_base_rate']:.3f})"
                 f" | readm {r['readm_auroc']:.4f} AUPR {r['readm_aupr']:.4f} (base {r['readm_base_rate']:.3f}) | LoS AUROC {r['los_auroc']:.4f} acc {r['los_acc']:.4f}"
                 f" | drug AUROC {r['drug_auroc']:.4f} AUPR {r['drug_aupr']:.4f} | MEAN {r['mean_auroc']:.4f}"
                 + (f"  (MIMIC-IV test {iv['mean_auroc']:.4f})" if iv else ""))
