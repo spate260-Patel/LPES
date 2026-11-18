@@ -127,6 +127,13 @@ else:
     SUB = {"all": None}
     if args.data == "mimic3":
         for e_ in ["carevue", "metavision", "mixed"]: SUB[f"era={e_}"] = (L.era == e_).values
+    if args.data == "inspire":   # 89% of INSPIRE 15-day readmissions are planned second-eye cataract operations
+        op = pd.read_csv(f"{BASE}/dataset/inspire-1.4.2/operations.csv.gz", usecols=["hadm_id", "emop", "department"])
+        op = op.groupby("hadm_id").agg(emop=("emop", "max"), dept=("department", "first"))
+        dept = L.hadm_id.map(op.dept); nxt_same = L.subject_id.values[1:] == L.subject_id.values[:-1]
+        nxt_emop = np.r_[np.where(nxt_same, L.hadm_id.map(op.emop).values[1:], np.nan), np.nan]
+        SUB["no ophthalmology"] = (dept != "OT").values
+        Y["readm_unplanned"] = np.where(Y["readm"] == 1, (nxt_emop == 1).astype(int), Y["readm"])
 log(f"targets: mortality/readmission {ALL['mort'].sum():,} | LoS {ALL['los'].sum():,} | drug rec. {ALL['drug'].sum():,}")
 
 # ------------------------------------------------------------------ run each checkpoint
@@ -161,6 +168,9 @@ for tag in [t for t in args.tags.split(",")] or [""]:
                 Mk = {k: (m if sm is None else m & sm) for k, m in M.items()}
                 if Mk["mort"].sum() < 20 or Mk["los"].sum() < 20 or Mk["drug"].sum() < 5: continue
                 res[f"{sname}|{cname}"] = metrics(pr, Y, DR, Mk, args.boot if (sname == "all") else 0)
+                if "readm_unplanned" in Y:
+                    m = Mk["readm"]; yu = Y["readm_unplanned"][m]
+                    res[f"{sname}|{cname}"].update({"readm_unplanned_auroc": roc_auc_score(yu, pr["readm"][m]), "readm_unplanned_pos": int(yu.sum())})
         iv = json.load(open(f"{BASE}/results/v2{tag}/best.json")).get("test_all", {}) if os.path.exists(f"{BASE}/results/v2{tag}/best.json") else {}
         res["mimic4_test_all"] = iv
         name = f"v2{tag}" + ("" if vname.startswith("folded") else "_trainedTransE") + (f"_neutral-{args.neutral.replace(',', '+')}" if args.neutral else "")
@@ -168,14 +178,17 @@ for tag in [t for t in args.tags.split(",")] or [""]:
         np.savez(f"{OUT}/pred_{name}.npz", rows=rows, **pr)
         r = res["all|all"]
         line = (f"{args.data:8s} v2{tag:6s} {vname:17s}" + (f" [neutral: {args.neutral}]" if args.neutral else "") + f" | mort {r['mort_auroc']:.4f} {('[%.3f-%.3f]' % tuple(r['mort_auroc_ci'])) if 'mort_auroc_ci' in r else ''} AUPR {r['mort_aupr']:.4f} (base {r['mort_base_rate']:.3f})"
-                f" | readm {r['readm_auroc']:.4f} AUPR {r['readm_aupr']:.4f} (base {r['readm_base_rate']:.3f}) | LoS AUROC {r['los_auroc']:.4f} acc {r['los_acc']:.4f}"
+                f" | readm {r['readm_auroc']:.4f} AUPR {r['readm_aupr']:.4f} (base {r['readm_base_rate']:.3f})"
+                + (f" unplanned-only {r['readm_unplanned_auroc']:.4f} (pos {r['readm_unplanned_pos']})" if "readm_unplanned_auroc" in r else "")
+                + f" | LoS AUROC {r['los_auroc']:.4f} acc {r['los_acc']:.4f}"
                 f" | drug AUROC {r['drug_auroc']:.4f} AUPR {r['drug_aupr']:.4f} | MEAN {r['mean_auroc']:.4f}"
                 + (f"  (MIMIC-IV test {iv['mean_auroc']:.4f})" if iv else ""))
         log(line); summary.append(line)
         for k in res:
             if "|" in k and k != "all|all":
                 s = res[k]; log(f"      {k:22s} mort {s['mort_auroc']:.4f} (n={s['mort_n']}, pos={s['mort_pos']}) | readm {s['readm_auroc']:.4f}"
-                                f" | LoS {s['los_auroc']:.4f} | drug {s['drug_auroc']:.4f} | mean {s['mean_auroc']:.4f}")
+                                + (f" (unplanned only {s['readm_unplanned_auroc']:.4f}, pos={s['readm_unplanned_pos']})" if "readm_unplanned_auroc" in s else "")
+                                + f" | LoS {s['los_auroc']:.4f} | drug {s['drug_auroc']:.4f} | mean {s['mean_auroc']:.4f}")
         del net, bat
 open(f"{OUT}/summary.txt", "a").write("\n".join(summary) + "\n")
 log(f"done in {(time.time() - T0) / 60:.1f} min -> {OUT}")
