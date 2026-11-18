@@ -106,3 +106,8 @@ On the same test visits, v2 raises mean AUROC from **78.39 (v1 leak-free) to 81.
 with statistically significant gains on all four tasks (mortality +2.7, readmission +3.8,
 length of stay +3.9, drug recommendation +1.5 AUROC / +5.2 AUPR).
 Details: [src/newmodel/README.md](src/newmodel/README.md).
+
+## Results summary
+
+All results so far (replication, leak-free baseline, v2, ablations, no-graph baselines):
+[results_summary/README.md](results_summary/README.md).

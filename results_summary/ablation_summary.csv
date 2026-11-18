@@ -1,0 +1,8 @@
+turned off,tag,best epoch,Mortality,Readmission,Length of stay,Drug AUROC,Drug AUPR,Mean AUROC,Mortality CI,Mortality sig,Readmission CI,Readmission sig,Length of stay CI,Length of stay sig,Drug AUROC CI,Drug AUROC sig,Drug AUPR CI,Drug AUPR sig
+All 63 clinical visit features,_noclin,15,-4.11,-2.59,-5.55,-0.84,-4.16,-3.27,"[-5.88, -2.53]",helps,"[-3.61, -1.56]",helps,"[-5.75, -5.31]",helps,"[-0.85, -0.82]",helps,"[-4.25, -4.06]",helps
+Labs (16 tests + missing flags),_nolabs,50,-1.32,-0.74,-2.02,-0.18,-1.43,-1.07,"[-2.85, +0.26]",-,"[-1.66, +0.21]",-,"[-2.20, -1.81]",helps,"[-0.19, -0.17]",helps,"[-1.51, -1.36]",helps
+Bigger cohort (procedure not required),_core,75,-1.28,-0.72,0.32,0.02,0.32,-0.41,"[-2.41, -0.06]",helps,"[-1.55, +0.07]",-,"[+0.23, +0.44]",hurts,"[+0.01, +0.03]",hurts,"[+0.25, +0.39]",hurts
+Primary-diagnosis relation,_noprim,40,1.14,0.11,-0.43,-0.08,-0.41,0.18,"[-0.07, +2.33]",-,"[-0.67, +0.94]",-,"[-0.55, -0.33]",helps,"[-0.09, -0.07]",helps,"[-0.47, -0.34]",helps
+SapBERT (vs ClinicalBERT),_cbert,60,0.5,-0.02,0.34,0.09,0.79,0.23,"[-0.41, +1.42]",-,"[-0.66, +0.64]",-,"[+0.24, +0.43]",hurts,"[+0.08, +0.10]",hurts,"[+0.73, +0.85]",hurts
+NPMI weights in attention,_nonpmiw,70,0.02,0.38,0.4,0.15,0.92,0.24,"[-1.01, +1.19]",-,"[-0.27, +1.01]",-,"[+0.29, +0.49]",hurts,"[+0.15, +0.16]",hurts,"[+0.85, +0.98]",hurts
+Day gaps in history attention,_nogap,50,0.55,0.41,0.22,0.12,0.57,0.32,"[-0.51, +1.64]",-,"[-0.20, +1.06]",-,"[+0.12, +0.32]",hurts,"[+0.11, +0.13]",hurts,"[+0.51, +0.63]",hurts

@@ -1,0 +1,7 @@
+metric,v2,v2-lite,lite - v2,verdict
+Mortality,80.22 +/- 0.38,79.72 +/- 0.77,-0.5,same
+Readmission,67.63 +/- 0.39,67.24 +/- 0.33,-0.4,same
+Length of stay,81.97 +/- 0.29,82.21 +/- 0.41,0.24,same
+Drug AUROC,96.07 +/- 0.23,96.27 +/- 0.21,0.2,same
+Drug AUPR,64.92 +/- 1.22,66.23 +/- 1.16,1.31,same
+Mean AUROC,81.47 +/- 0.08,81.36 +/- 0.23,-0.11,same

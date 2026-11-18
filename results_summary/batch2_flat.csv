@@ -1,0 +1,5 @@
+model,Mortality,Readmission,Length of stay,Drug AUROC,Drug AUPR,Mean AUROC
+"v1 leak-free (graph, paper features)",77.20,63.36,78.31,-,-,-
+"Gradient boosting, no graph",80.83,67.54,82.64,-,-,-
+"MLP, no graph (3 seeds)",80.04 +/- 0.40,67.26 +/- 0.47,83.45 +/- 0.09,95.02 +/- 0.10,60.58 +/- 0.46,81.44 +/- 0.15
+"v2 (graph + clinical features, 3 seeds)",80.22 +/- 0.38,67.63 +/- 0.39,81.97 +/- 0.29,96.07 +/- 0.23,64.92 +/- 1.22,81.47 +/- 0.08

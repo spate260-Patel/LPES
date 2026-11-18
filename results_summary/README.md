@@ -1,0 +1,72 @@
+# LPES results summary (MIMIC-IV 3.1)
+
+Aggregate metrics only (no patient-level data). All test numbers are on the same test visits
+(the v1 cohort's patient-level test split) unless stated otherwise. AUROC in %.
+
+## 1. Replication of MiGHT-EHR and the leak-free baseline
+
+| Model | Mortality | Readmission | Length of stay | Drug rec. | Mean AUROC |
+|---|---|---|---|---|---|
+| MiGHT-EHR (paper, reported) | 78.84 | 83.73 | 79.26 | 97.00 | 84.71 |
+| Ours, faithful (paper protocol, leaky) | 90.26 | 67.02 | 83.28 | 98.27 | 84.71 |
+| Ours, leak-free v1 (honest baseline) | 77.20 | 63.36 | 78.31 | 94.85 | 78.43 |
+
+Six leakage routes cost 6.3 points of mean AUROC (mortality -13.1). See `v1_*_report_test.json`.
+
+## 2. v2 vs leak-free v1 (same test visits, paired bootstrap 95% CI)
+
+| Task | v1 | v2 | v2 - v1 | 95% CI |
+|---|---|---|---|---|
+| Mortality | 77.20 | 79.88 | +2.69 | +0.78 to +4.62 |
+| Readmission | 63.36 | 67.19 | +3.83 | +2.74 to +4.92 |
+| Length of stay | 78.31 | 82.20 | +3.88 | +3.67 to +4.12 |
+| Drug rec. AUROC | 94.69 | 96.22 | +1.53 | +1.50 to +1.55 |
+| Drug rec. AUPR | 60.96 | 66.18 | +5.22 | +5.11 to +5.32 |
+
+Three seeds (612, 613, 614): **v2 mean AUROC 81.47 +/- 0.08** (v1: 78.39). See `compare_v1_v2.csv`, `ablation_seeds.csv`.
+
+## 3. Ablation study (v2 with one change turned off, minus 3-seed v2 mean)
+
+Noise threshold for mean AUROC: 0.18 (2.3 x seed std). Negative = the change helps.
+
+| Turned off | Mean AUROC change | Verdict |
+|---|---|---|
+| All 63 clinical visit features | -3.35 | helps (all tasks) |
+| Labs (16 tests) | -1.15 | helps |
+| History features | -0.54 | helps |
+| Bigger cohort | -0.50 | helps (mortality, readmission) |
+| Admission type + location | -0.21 | helps (small) |
+| Demographics | -0.14 | no clear effect |
+| Code counts | -0.06 | no clear effect |
+| Primary-diagnosis relation | +0.10 | no clear effect |
+| SapBERT (vs ClinicalBERT) | +0.15 | no clear effect |
+| NPMI weights in attention | +0.16 | no clear effect |
+| Day gaps in history attention | +0.24 | slightly hurts |
+
+**v2-lite** (no NPMI weights, no day gaps, ClinicalBERT), 3 seeds: 81.36 +/- 0.23, the same as v2 within noise.
+See `batch2_ablations.csv`, `batch2_lite.csv`, `batch1_ablation_report.txt`, `batch2_report.txt`.
+
+## 4. Does the graph help? No-graph baselines on the same information
+
+Features per visit (1,285 columns, no graph): the 63 clinical features, this visit's diagnosis and
+procedure codes, codes from all earlier visits, and the top-200 drugs of the previous visit
+(the visit's own drugs are excluded, as in v2). Script: `src/newmodel/baseline_flat.py`.
+
+| Model | Mortality | Readmission | Length of stay | Drug AUROC | Drug AUPR | Mean AUROC |
+|---|---|---|---|---|---|---|
+| Gradient boosting, no graph | 80.83 | 67.54 | 82.64 | - | - | - |
+| MLP, no graph (3 seeds) | 80.04 | 67.26 | 83.45 | 95.02 | 60.58 | 81.44 +/- 0.15 |
+| v2, graph (3 seeds) | 80.22 | 67.63 | 81.97 | 96.07 | 64.92 | 81.47 +/- 0.08 |
+
+See `batch2_flat.csv`.
+
+## Conclusions so far
+
+1. The described MiGHT-EHR protocol allows leakage worth 6.3 mean AUROC points; our leak-free baseline is 78.43.
+2. v2 improves the honest baseline by +3.1 mean AUROC, stable across seeds.
+3. The gain comes from patient information (labs, history, admission context, a larger cohort), not from the added attention components.
+4. A model without a graph, given the same information, matches v2 on mortality, readmission and length of stay. The graph helps drug recommendation (+1.05 AUROC, +4.3 AUPR). Caveat: the no-graph models see only the previous visit's top-200 drugs, while v2 sees all drugs in the history.
+
+## Next steps
+
+GCN / GraphSAGE / GAT / R-GCN under the leak-free protocol; an event-level graph with availability timestamps; admission-time length of stay; MIMIC-III and external datasets.

@@ -76,3 +76,10 @@ No MIMIC data or derived files are stored in this repository (PhysioNet data use
 - One training seed so far; the CIs cover test-sample variation, not training randomness. Next: 2 more seeds.
 - v2 changes many things at once. Next: an ablation study (no labs, core cohort only, ClinicalBERT instead of SapBERT, no NPMI weights, no time gaps) to find which changes matter.
 - Validate on non-MIMIC EHR datasets.
+
+## Follow-up experiments (Nov 2026)
+
+- `patch_ablation.py`, `run_ablate.sh`, `ablate_report.py`: 7 ablations + 2 extra seeds.
+- `patch_batch2.py`, `run_batch2.sh`, `baseline_flat.py`, `batch2_report.py`: feature-group ablations,
+  v2-lite (3 seeds) and no-graph baselines (gradient boosting, MLP).
+- Results: [results_summary/README.md](../../results_summary/README.md). v2 over 3 seeds: 81.47 +/- 0.08 mean AUROC.

@@ -1,0 +1,44 @@
+=== worker 1 finished all tasks
+
+Test visits (v1 cohort): mortality/readmission 16,202 | LoS 27,732 | drugs 18,644
+Full v2 (seed 612): Mortality 79.88 | Readmission 67.19 | Length of stay 82.20 | Drug AUROC 96.29 | Drug AUPR 66.18 | Mean AUROC 81.39
+
+=== ABLATIONS: v2 with ONE change turned off, minus full v2 (points). Negative = that change HELPS ===
+                            turned off  Mortality  Readmission  Length of stay  Drug AUROC  Drug AUPR  Mean AUROC  best epoch
+        All 63 clinical visit features      -4.11        -2.59           -5.55       -0.84      -4.16       -3.27          15
+       Labs (16 tests + missing flags)      -1.32        -0.74           -2.02       -0.18      -1.43       -1.07          50
+Bigger cohort (procedure not required)      -1.28        -0.72            0.32        0.02       0.32       -0.41          75
+            Primary-diagnosis relation       1.14         0.11           -0.43       -0.08      -0.41        0.18          40
+             SapBERT (vs ClinicalBERT)       0.50        -0.02            0.34        0.09       0.79        0.23          60
+             NPMI weights in attention       0.02         0.38            0.40        0.15       0.92        0.24          70
+         Day gaps in history attention       0.55         0.41            0.22        0.12       0.57        0.32          50
+
+Significance per task (helps = removing it is significantly worse; hurts = removing it is significantly better; - = tied):
+                            turned off Mortality Readmission Length of stay Drug AUROC Drug AUPR
+        All 63 clinical visit features     helps       helps          helps      helps     helps
+       Labs (16 tests + missing flags)         -           -          helps      helps     helps
+Bigger cohort (procedure not required)     helps           -          hurts      hurts     hurts
+            Primary-diagnosis relation         -           -          helps      helps     helps
+             SapBERT (vs ClinicalBERT)         -           -          hurts      hurts     hurts
+             NPMI weights in attention         -           -          hurts      hurts     hurts
+         Day gaps in history attention         -           -          hurts      hurts     hurts
+
+95% CIs of the difference:
+                            turned off      Mortality    Readmission Length of stay     Drug AUROC      Drug AUPR
+        All 63 clinical visit features [-5.88, -2.53] [-3.61, -1.56] [-5.75, -5.31] [-0.85, -0.82] [-4.25, -4.06]
+       Labs (16 tests + missing flags) [-2.85, +0.26] [-1.66, +0.21] [-2.20, -1.81] [-0.19, -0.17] [-1.51, -1.36]
+Bigger cohort (procedure not required) [-2.41, -0.06] [-1.55, +0.07] [+0.23, +0.44] [+0.01, +0.03] [+0.25, +0.39]
+            Primary-diagnosis relation [-0.07, +2.33] [-0.67, +0.94] [-0.55, -0.33] [-0.09, -0.07] [-0.47, -0.34]
+             SapBERT (vs ClinicalBERT) [-0.41, +1.42] [-0.66, +0.64] [+0.24, +0.43] [+0.08, +0.10] [+0.73, +0.85]
+             NPMI weights in attention [-1.01, +1.19] [-0.27, +1.01] [+0.29, +0.49] [+0.15, +0.16] [+0.85, +0.98]
+         Day gaps in history attention [-0.51, +1.64] [-0.20, +1.06] [+0.12, +0.32] [+0.11, +0.13] [+0.51, +0.63]
+
+=== SEEDS: full v2 trained 3 times (different random initialisation, same data split) ===
+seed  Mortality  Readmission  Length of stay  Drug AUROC  Drug AUPR  Mean AUROC  best epoch
+ 612      79.88        67.19           82.20       96.29      66.18       81.39          45
+ 613      80.15        67.90           82.07       96.06      64.85       81.54          40
+ 614      80.63        67.81           81.64       95.84      63.74       81.48          30
+mean +/- std: Mortality 80.22 +/- 0.38 | Readmission 67.63 +/- 0.39 | Length of stay 81.97 +/- 0.29 | Drug AUROC 96.06 +/- 0.23 | Drug AUPR 64.92 +/- 1.22 | Mean AUROC 81.47 +/- 0.08
+v1 leak-free mean AUROC 78.39 (seed 612) -> v2 81.47 +/- 0.08 over 3 seeds
+
+saved /home/spate260/lpes/mightehr/results/ablation_summary.csv and /home/spate260/lpes/mightehr/results/ablation_seeds.csv

@@ -120,3 +120,4 @@ if mn and "Mean AUROC" in mm:
 if hgb:
     print("v2 minus gradient boosting: " + " | ".join(f"{k} {m2[k] - hgb[k]:+.2f}" for k in COLS[:3]))
 print(f"\nsaved {R}/batch2_ablations.csv, batch2_lite.csv, batch2_flat.csv")
+   

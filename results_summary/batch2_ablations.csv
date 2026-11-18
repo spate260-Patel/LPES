@@ -1,0 +1,12 @@
+turned off,Mortality,Readmission,Length of stay,Drug AUROC,Drug AUPR,Mean AUROC,verdict (mean AUROC),tasks it clearly helps,tasks it clearly hurts
+All 63 clinical features,-4.44,-3.04,-5.32,-0.61,-2.9,-3.35,HELPS,"Mortality, Readmission, Length of stay, Drug AUROC, Drug AUPR",-
+Labs (16 tests),-1.66,-1.19,-1.79,0.05,-0.18,-1.15,HELPS,"Mortality, Readmission, Length of stay",-
+"History (gaps, prior visits, prior LoS)",-0.88,-0.51,-0.41,-0.35,-1.58,-0.54,HELPS,-,-
+Bigger cohort,-1.61,-1.17,0.55,0.24,1.57,-0.5,HELPS,"Mortality, Readmission",-
+Admission type + location,-0.35,-0.82,0.05,0.27,1.48,-0.21,HELPS,-,-
+"Demographics (age, sex)",-0.53,0.24,-0.32,0.05,-0.04,-0.14,no clear effect,-,-
+"Code counts (n dx, n px, has px)",-0.59,-0.02,0.3,0.08,0.55,-0.06,no clear effect,-,-
+Primary-diagnosis relation,0.8,-0.34,-0.2,0.14,0.85,0.1,no clear effect,-,-
+SapBERT (vs ClinicalBERT),0.16,-0.46,0.57,0.32,2.04,0.15,no clear effect,-,-
+NPMI weights in attention,-0.32,-0.06,0.63,0.38,2.18,0.16,no clear effect,-,-
+Day gaps in history attention,0.21,-0.04,0.45,0.34,1.83,0.24,hurts,-,-

@@ -1,0 +1,4 @@
+seed,Mortality,Readmission,Length of stay,Drug AUROC,Drug AUPR,Mean AUROC,best epoch
+612,79.88,67.19,82.2,96.29,66.18,81.39,45
+613,80.15,67.9,82.07,96.06,64.85,81.54,40
+614,80.63,67.81,81.64,95.84,63.74,81.48,30

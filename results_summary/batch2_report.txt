@@ -1,0 +1,54 @@
+=== worker 1 finished all tasks
+
+Test visits (v1 cohort): mortality/readmission 16,202 | LoS 27,732 | drugs 18,644
+Full v2, 3 seeds: Mortality 80.22 +/- 0.38 | Readmission 67.63 +/- 0.39 | Length of stay 81.97 +/- 0.29 | Drug AUROC 96.07 +/- 0.23 | Drug AUPR 64.92 +/- 1.22 | Mean AUROC 81.47 +/- 0.08
+Noise threshold for a single run (2.3 x seed std): Mortality 0.88 | Readmission 0.90 | Length of stay 0.67 | Drug AUROC 0.52 | Drug AUPR 2.81 | Mean AUROC 0.18
+
+=== A. ABLATIONS: one change turned off, minus the 3-seed v2 average (points). Negative = the change HELPS ===
+                             turned off  Mortality  Readmission  Length of stay  Drug AUROC  Drug AUPR  Mean AUROC
+               All 63 clinical features      -4.44        -3.04           -5.32       -0.61      -2.90       -3.35
+                        Labs (16 tests)      -1.66        -1.19           -1.79        0.05      -0.18       -1.15
+History (gaps, prior visits, prior LoS)      -0.88        -0.51           -0.41       -0.35      -1.58       -0.54
+                          Bigger cohort      -1.61        -1.17            0.55        0.24       1.57       -0.50
+              Admission type + location      -0.35        -0.82            0.05        0.27       1.48       -0.21
+                Demographics (age, sex)      -0.53         0.24           -0.32        0.05      -0.04       -0.14
+       Code counts (n dx, n px, has px)      -0.59        -0.02            0.30        0.08       0.55       -0.06
+             Primary-diagnosis relation       0.80        -0.34           -0.20        0.14       0.85        0.10
+              SapBERT (vs ClinicalBERT)       0.16        -0.46            0.57        0.32       2.04        0.15
+              NPMI weights in attention      -0.32        -0.06            0.63        0.38       2.18        0.16
+          Day gaps in history attention       0.21        -0.04            0.45        0.34       1.83        0.24
+
+                             turned off verdict (mean AUROC)                                        tasks it clearly helps tasks it clearly hurts
+               All 63 clinical features                HELPS Mortality, Readmission, Length of stay, Drug AUROC, Drug AUPR                      -
+                        Labs (16 tests)                HELPS                        Mortality, Readmission, Length of stay                      -
+History (gaps, prior visits, prior LoS)                HELPS                                                             -                      -
+                          Bigger cohort                HELPS                                        Mortality, Readmission                      -
+              Admission type + location                HELPS                                                             -                      -
+                Demographics (age, sex)      no clear effect                                                             -                      -
+       Code counts (n dx, n px, has px)      no clear effect                                                             -                      -
+             Primary-diagnosis relation      no clear effect                                                             -                      -
+              SapBERT (vs ClinicalBERT)      no clear effect                                                             -                      -
+              NPMI weights in attention      no clear effect                                                             -                      -
+          Day gaps in history attention                hurts                                                             -                      -
+
+=== B. v2-lite (no NPMI weights, no day gaps, ClinicalBERT) vs full v2, 3 seeds each ===
+(3 lite seeds finished)
+        metric             v2        v2-lite  lite - v2 verdict
+     Mortality 80.22 +/- 0.38 79.72 +/- 0.77      -0.50    same
+   Readmission 67.63 +/- 0.39 67.24 +/- 0.33      -0.40    same
+Length of stay 81.97 +/- 0.29 82.21 +/- 0.41       0.24    same
+    Drug AUROC 96.07 +/- 0.23 96.27 +/- 0.21       0.20    same
+     Drug AUPR 64.92 +/- 1.22 66.23 +/- 1.16       1.31    same
+    Mean AUROC 81.47 +/- 0.08 81.36 +/- 0.23      -0.11    same
+
+=== C. Does the graph help? Non-graph models on the same information vs v2 (3-seed average) ===
+                                  model      Mortality    Readmission Length of stay     Drug AUROC      Drug AUPR     Mean AUROC
+   v1 leak-free (graph, paper features)          77.20          63.36          78.31              -              -              -
+            Gradient boosting, no graph          80.83          67.54          82.64              -              -              -
+                MLP, no graph (3 seeds) 80.04 +/- 0.40 67.26 +/- 0.47 83.45 +/- 0.09 95.02 +/- 0.10 60.58 +/- 0.46 81.44 +/- 0.15
+v2 (graph + clinical features, 3 seeds) 80.22 +/- 0.38 67.63 +/- 0.39 81.97 +/- 0.29 96.07 +/- 0.23 64.92 +/- 1.22 81.47 +/- 0.08
+
+v2 minus MLP, mean AUROC: +0.03  (positive = the graph model is better)
+v2 minus gradient boosting: Mortality -0.61 | Readmission +0.10 | Length of stay -0.67
+
+saved /home/spate260/lpes/mightehr/results/batch2_ablations.csv, batch2_lite.csv, batch2_flat.csv
