@@ -91,6 +91,9 @@ def load_inspire():
     op = rd("operations")
     pmap = pd.read_csv(f"{MAPS}/pcs5_to_ccspr.csv", dtype=str).set_index("prefix5").ccs
     dmap = pd.read_csv(f"{MAPS}/icd10cm3_to_ccs.csv", dtype=str).set_index("prefix3").ccs
+    # Korean-only / retired ICD-10 categories (no US ICD-10-CM codes under them): E14 unspecified diabetes -> CCS 49,
+    # I64 stroke not specified as haemorrhage or infarction -> CCS 109 (acute cerebrovascular disease)
+    dmap = pd.concat([dmap, pd.Series({"E14": "49", "I64": "109"})]); dmap = dmap[~dmap.index.duplicated(keep="first")]
     a = op.sort_values("admission_time").groupby("hadm_id").agg(
         subject_id=("subject_id", "first"), admission_time=("admission_time", "min"), discharge_time=("discharge_time", "max"),
         opdate=("opdate", "min"), death=("inhosp_death_time", "min"), age=("age", "min"), sex=("sex", "first"), emop=("emop", "max")).reset_index()
