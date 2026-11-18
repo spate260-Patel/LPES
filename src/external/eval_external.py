@@ -15,6 +15,7 @@ from data_v2 import Batcher
 ap = argparse.ArgumentParser(); ap.add_argument("--data", required=True, choices=["mimic4", "mimic3", "inspire"])
 ap.add_argument("--tags", default=",_s613,_s614"); ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
 ap.add_argument("--bs", type=int, default=4096); ap.add_argument("--boot", type=int, default=200)
+ap.add_argument("--neutral", default="", help="diagnostic: comma list of feature groups (demo,admit,codes,history,labs) and/or transe to replace with the MIMIC-IV training average for the NEW visits only")
 args = ap.parse_args()
 BASE = os.path.expanduser(os.environ.get("MIGHTEHR_BASE", "~/lpes/mightehr")); P = f"{BASE}/processed"; P2 = f"{P}/v2"
 OUT = f"{BASE}/results/external/{args.data}"; os.makedirs(OUT, exist_ok=True)
@@ -82,7 +83,7 @@ def metrics(pr, Y, DR, M, boot):
 def label_block(L, dlab, hcol):
     n = len(L); col = lambda c: L[c].astype("float").fillna(-1).astype(int).values
     Y = {"mort": col("y_mort"), "readm": col("y_readm"), "los": col("y_los")}
-    dlab = dlab[dlab.atc4.isin(a2i)]; pos = pd.Series(np.arange(n), index=L[hcol].values)
+    pos = pd.Series(np.arange(n), index=L[hcol].values); dlab = dlab[dlab.atc4.isin(a2i) & dlab.hadm_id.isin(pos.index)]
     DR = np.zeros((n, len(vocab)), bool); DR[pos[dlab.hadm_id].values, dlab.atc4.map(a2i).values] = True
     B = lambda c: L[c].values.astype(bool)
     ALL = {"mort": B("m_mr"), "readm": B("m_mr"), "los": B("elig2") & (Y["los"] >= 0), "drug": B("m_drug") & DR.any(1)}
@@ -97,6 +98,14 @@ if args.data == "mimic4":
 else:
     D = f"{BASE}/external/{args.data}"
     L = pd.read_parquet(f"{D}/visits.parquet"); E = len(L); ef = torch.load(f"{D}/feats.pt", weights_only=False)
+    NEU = [x for x in args.neutral.split(",") if x]
+    if NEU:
+        tm = json.load(open(f"{P2}/feat_stats_v2.json"))["train_means"]
+        for gname in [x for x in NEU if x != "transe"]:
+            cols = [i for i, n in enumerate(NAMES) if GROUPS[gname](n)]
+            ef["x"][:, cols] = torch.tensor([tm[NAMES[i]] for i in cols], dtype=ef["x"].dtype)
+        if "transe" in NEU: ef["transe"] = torch.zeros_like(ef["transe"])
+        log("diagnostic: new visits get the MIMIC-IV training average for", NEU)
     assert ef["names"] == NAMES
     Y, DR, ALL, COR = label_block(L, pd.read_parquet(f"{D}/dl.parquet"), "hadm_id")
     vid = pd.Series(np.arange(E) + V, index=L.hadm_id.values)
@@ -154,11 +163,11 @@ for tag in [t for t in args.tags.split(",")] or [""]:
                 res[f"{sname}|{cname}"] = metrics(pr, Y, DR, Mk, args.boot if (sname == "all") else 0)
         iv = json.load(open(f"{BASE}/results/v2{tag}/best.json")).get("test_all", {}) if os.path.exists(f"{BASE}/results/v2{tag}/best.json") else {}
         res["mimic4_test_all"] = iv
-        name = f"v2{tag}" + ("" if vname.startswith("folded") else "_trainedTransE")
+        name = f"v2{tag}" + ("" if vname.startswith("folded") else "_trainedTransE") + (f"_neutral-{args.neutral.replace(',', '+')}" if args.neutral else "")
         json.dump(res, open(f"{OUT}/{name}.json", "w"), indent=1, default=float)
         np.savez(f"{OUT}/pred_{name}.npz", rows=rows, **pr)
         r = res["all|all"]
-        line = (f"{args.data:8s} v2{tag:6s} {vname:17s} | mort {r['mort_auroc']:.4f} [{r['mort_auroc_ci'][0]:.3f}-{r['mort_auroc_ci'][1]:.3f}] AUPR {r['mort_aupr']:.4f} (base {r['mort_base_rate']:.3f})"
+        line = (f"{args.data:8s} v2{tag:6s} {vname:17s}" + (f" [neutral: {args.neutral}]" if args.neutral else "") + f" | mort {r['mort_auroc']:.4f} [{r['mort_auroc_ci'][0]:.3f}-{r['mort_auroc_ci'][1]:.3f}] AUPR {r['mort_aupr']:.4f} (base {r['mort_base_rate']:.3f})"
                 f" | readm {r['readm_auroc']:.4f} AUPR {r['readm_aupr']:.4f} (base {r['readm_base_rate']:.3f}) | LoS AUROC {r['los_auroc']:.4f} acc {r['los_acc']:.4f}"
                 f" | drug AUROC {r['drug_auroc']:.4f} AUPR {r['drug_aupr']:.4f} | MEAN {r['mean_auroc']:.4f}"
                 + (f"  (MIMIC-IV test {iv['mean_auroc']:.4f})" if iv else ""))
