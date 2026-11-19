@@ -70,3 +70,8 @@ See `batch2_flat.csv`.
 ## Next steps
 
 GCN / GraphSAGE / GAT / R-GCN under the leak-free protocol; an event-level graph with availability timestamps; admission-time length of stay; MIMIC-III and external datasets.
+
+## External validation (zero-shot on MIMIC-III and INSPIRE)
+
+See [external/README.md](external/README.md): dataset comparison, mapping coverage, v2 vs MLP vs HGB on
+unseen hospitals, and findings.

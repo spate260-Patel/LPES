@@ -111,3 +111,12 @@ Details: [src/newmodel/README.md](src/newmodel/README.md).
 
 All results so far (replication, leak-free baseline, v2, ablations, no-graph baselines):
 [results_summary/README.md](results_summary/README.md).
+
+## External validation (MIMIC-III, INSPIRE)
+
+MIMIC-IV-trained models tested without retraining on MIMIC-III (same hospital, 2001-2012 ICU) and INSPIRE
+(Seoul National University Hospital, surgical). v2 keeps 77.4 mean AUROC on MIMIC-III (76.8 on the 2001-08
+CareVue patients that cannot overlap MIMIC-IV) and drops to 65.3 on INSPIRE, where the graph beats the
+no-graph MLP by 3.4 points. Results: [results_summary/external/README.md](results_summary/external/README.md).
+Code and run order: [src/external/README.md](src/external/README.md); dataset analyses in `src/analysis/`;
+MIMIC-III training pipeline in `src/mimic3/`.
