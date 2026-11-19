@@ -23,6 +23,14 @@ The report is `$HIRID_ROOT/reports/frozen_readiness.json`. No clinical data rows
 The real audit previously stopped during CSV dialect detection; this command reports
 the exact offending filename and header. Parsing errors remain strict.
 
+The known five-column `hirid_variable_reference_preprocessed.csv` lookup is parsed
+explicitly as UTF-8-sig CSV, preserving its source bytes. Only numeric source-ID lists
+with unquoted commas may be reconstructed into their single intended middle field;
+ambiguous fields or invalid quoting remain errors. All records and any reconstruction
+line numbers are reported in `reference_csv_parsing`. No clinical-table parsing rules
+are relaxed. The inventory also searches nested saved-model directories for candidate
+baseline weights; a candidate still requires validation of its format and preprocessing.
+
 The existing `baseline_flat.py` and `external/flat_external.py` save predictions but do
 not persist reusable fitted baseline models. The external script fits models at top level:
 never invoke it as an inference-only shortcut. Find any separately saved HGB/MLP weights,

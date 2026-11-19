@@ -38,6 +38,20 @@ class FrozenPreparation(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'broken.csv'):
             describe_files(FakeConnection(),[Path('/synthetic/broken.csv')])
 
+    def test_nested_generic_baseline_checkpoint_is_reported_without_loading(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)/'hirid'; base=Path(d)/'existing_model'
+            (root/'tables').mkdir(parents=True)
+            folder=base/'results'/'flat'/'saved_models'/'seed612'
+            folder.mkdir(parents=True)
+            checkpoint=folder/'model.pth'
+            checkpoint.write_bytes(b'unloadable saved baseline placeholder')
+            with patch('inspect_frozen.connect',return_value=FakeConnection()):
+                result=inspect(root,base)
+            self.assertEqual(len(result['non_graph_checkpoint_candidates']),1)
+            self.assertEqual(result['non_graph_checkpoint_candidates'][0]['path'],str(checkpoint))
+            self.assertEqual(checkpoint.read_bytes(),b'unloadable saved baseline placeholder')
+
     def test_inventory_does_not_load_or_modify_saved_model_bytes(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)/'hirid'; base=Path(d)/'existing_model'

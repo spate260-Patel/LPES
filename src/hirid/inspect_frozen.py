@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 from common import ROOT, connect, describe_files, write_json
+from reference_csv import FILENAME as PREPROCESSED_REFERENCE, parse_reference
 
 
 def artifact(path):
@@ -24,6 +25,11 @@ def inspect(root, base):
             continue
         item={'path':str(path),'bytes':path.stat().st_size}
         try:
+            if path.name == PREPROCESSED_REFERENCE:
+                _, item['reference_csv_parsing'] = parse_reference(path)
+                info = item['reference_csv_parsing']
+                print('REFERENCE CSV:', path.name, '| records:', info['records'],
+                      '| reconstructed ID lists:', len(info['reconstructed_id_lists']), flush=True)
             schema=describe_files(con,[path])
             item['columns']=[{'name':r[0],'type':r[1]} for r in schema]
             item['schema_readable']=True
@@ -38,6 +44,7 @@ def inspect(root, base):
             failures.append(item)
             print('UNREADABLE TABLE:',path,flush=True)
             if 'header_bytes' in item: print('HEADER BYTES:',item['header_bytes'],flush=True)
+            print('READ ERROR:',str(exc).splitlines()[0],flush=True)
         tables.append(item)
     paths=['processed/v2/feat_stats_v2.json','processed/v2/graph_v2.bin',
         'processed/v2/visit_feats_v2.pt','processed/feats_leakfree.pt',
@@ -51,19 +58,21 @@ def inspect(root, base):
         feature_names=stats.get('feature_names')
     graph=[artifact(p) for p in sorted((base/'ckpt').glob('v2*_best.pt'))]
     candidates={}
-    for folder in ('ckpt','results/flat','results/external/flat'):
+    for folder in ('ckpt','models','results/flat','results/external/flat'):
         directory=base/folder
-        for pattern in ('*mlp*.pt','*MLP*.pt','*flat*.pt','*hgb*.pkl','*HGB*.pkl',
-                        '*hgb*.joblib','*HGB*.joblib','*mlp*.pkl','*MLP*.pkl',
-                        '*flat*.pkl','*flat*.joblib'):
-            for p in directory.glob(pattern):
-                if p.is_file(): candidates[str(p)]=artifact(p)
+        for p in directory.rglob('*'):
+            if not p.is_file() or p.suffix.lower() not in ('.pt','.pth','.pkl','.pickle','.joblib','.safetensors'):
+                continue
+            hint=str(p.relative_to(base)).lower()
+            if any(name in hint for name in ('mlp','flat','hgb','non_graph','nongraph')):
+                candidates[str(p)]=artifact(p)
     report={
       'mode':'frozen-model preparation only; no fitting, optimizer updates or threshold selection',
       'hirid_root':str(root),'existing_model_base':str(base),
       'tables':tables,'schema_failures':failures,
       'reference_artifacts':reference,'v2_feature_order':feature_names,
       'graph_checkpoint_candidates':graph,'non_graph_checkpoint_candidates':list(candidates.values()),
+      'non_graph_search_folders':[str(base/p) for p in ('ckpt','models','results/flat','results/external/flat')],
       'non_graph_note':'Candidates require inspection of weights, feature order and saved normalization. Original baseline_flat.py and external/flat_external.py save predictions, not reusable fitted models; never invoke them as an inference-only fallback.',
       'conversion_target':{
         'directory':'<MIGHTEHR_BASE>/external/hirid/',

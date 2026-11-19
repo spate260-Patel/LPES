@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+from reference_csv import FILENAME as PREPROCESSED_REFERENCE, reference_relation
 
 ROOT = Path(os.environ.get("HIRID_ROOT", f"/scratch/{os.environ.get('USER', '')}/lpes/datasets/hirid"))
 
@@ -26,6 +27,10 @@ def connect(root):
 
 
 def reader(paths):
+    if all(Path(p).name == PREPROCESSED_REFERENCE for p in paths):
+        if len(paths) != 1:
+            raise ValueError('Expected exactly one preprocessed-variable reference file')
+        return reference_relation(paths[0])
     items = '[' + ','.join(literal(p) for p in paths) + ']'
     if paths[0].suffix == '.parquet':
         return f"read_parquet({items}, union_by_name=true)"
