@@ -33,6 +33,11 @@ allocation uses a different account, override `-A` at submission. No GPU is used
 CPU job. Its checksum, extraction or schema failure prevents the model job from starting.
 Review `audit.md` and `protocol.json` before interpreting model output.
 
+Slurm copies batch scripts into a spool directory. Both launchers resolve the real
+code from `SLURM_SUBMIT_DIR` when spooled, or from `HIRID_CODE_ROOT` when explicitly
+set to the repository root. Direct shell execution also works inside a Jupyter allocation
+whose inherited submission directory is unrelated to this checkout.
+
 Alternatively, from an existing CPU allocation, run `python src/hirid/recover.py`,
 `python src/hirid/audit.py` and `python src/hirid/prepare.py` in order; submit only the
 model job after they succeed. A stopped log viewer is unrelated to the downloaded data.

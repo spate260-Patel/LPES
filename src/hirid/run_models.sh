@@ -9,7 +9,21 @@
 #SBATCH -t 0-08:00:00
 set -euo pipefail
 umask 077
-DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -n "${HIRID_CODE_ROOT:-}" ]]; then
+    DIR="$HIRID_CODE_ROOT/src/hirid"
+elif [[ -f "$SCRIPT_DIR/recover.py" ]]; then
+    DIR="$SCRIPT_DIR"
+elif [[ -n "${SLURM_SUBMIT_DIR:-}" ]]; then
+    DIR="$SLURM_SUBMIT_DIR/src/hirid"
+else
+    echo "Cannot locate HiRID code. Submit from the repository root or export HIRID_CODE_ROOT." >&2
+    exit 2
+fi
+if [[ ! -f "$DIR/recover.py" || ! -f "$DIR/benchmark.py" ]]; then
+    echo "HiRID code not found at $DIR. Set HIRID_CODE_ROOT to the checkout root." >&2
+    exit 2
+fi
 export HIRID_ROOT="${HIRID_ROOT:-/scratch/$USER/lpes/datasets/hirid}"
 ENV_DIR="$HOME/.conda/envs/mightehr"
 PY="${HIRID_PYTHON:-$ENV_DIR/bin/python}"
