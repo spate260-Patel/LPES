@@ -84,7 +84,7 @@ def audit(root):
       'readmission': {'ready': False, 'reason': 'HiRID identifiers do not link repeat ICU stays to the same person.'},
       'next_admission_mortality': {'ready': False, 'reason': 'No cross-admission identity or next-admission label.'},
       'true_icu_length_of_stay': {'ready': False, 'reason': 'No verified discharge time in standard general table; last observation is a proxy.'},
-      'icu_discharge_mortality_retraining': {'ready': bool(have_mort and {'entertime','status'} <= obs_cols), 'reason': 'Separate HiRID-only task, using documented 24-hour HR-supported cohort; not external validation of existing MIMIC weights.'},
+      'icu_discharge_mortality_reference_only': {'ready': False, 'outcome_present': bool(have_mort), 'reason': 'Different endpoint from the frozen v2 next-admission mortality head. Retain as descriptive data, never substitute it for y_mort.'},
       'drug_recommendation': {'ready': False, 'reason': 'Needs ingredient/ATC mapping and a specified future administration window; current prescriptions labels do not transfer directly.'}}
     write_json(out / 'task_compatibility.json', tasks)
     text = ['# HiRID full-table audit', '', 'All table rows are scanned. Row counts and null counts are exact.',

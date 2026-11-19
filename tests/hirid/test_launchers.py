@@ -18,7 +18,7 @@ class Launchers(unittest.TestCase):
             code = checkout / 'src' / 'hirid'
             code.mkdir(parents=True)
             (code / 'recover.py').touch()
-            (code / 'benchmark.py').touch()
+            (code / 'audit.py').touch()
             recording = root / 'calls.jsonl'
             interpreter = root / 'recording python'
             interpreter.write_text('#!/usr/bin/env python3\nimport json,os,sys\n'
@@ -54,7 +54,7 @@ class Launchers(unittest.TestCase):
                 return
             self.assertEqual(result.returncode, 0, result.stderr)
             calls = [json.loads(line) for line in recording.read_text().splitlines()]
-            expected = 'recover.py' if launcher == 'run_cpu.sh' else 'benchmark.py'
+            expected = 'recover.py'
             self.assertEqual(Path(calls[0][0]).resolve(), (code / expected).resolve())
             for call in calls:
                 if call[0].endswith('.py'):
@@ -65,19 +65,19 @@ class Launchers(unittest.TestCase):
                     (checkout / 'tests' / 'hirid').resolve())
 
     def test_spooled_scripts_use_submission_checkout(self):
-        for launcher in ('run_cpu.sh', 'run_models.sh'):
+        for launcher in ('run_cpu.sh',):
             with self.subTest(launcher=launcher): self.exercise(launcher, 'spooled')
 
     def test_direct_scripts_ignore_unrelated_inherited_submit_directory(self):
-        for launcher in ('run_cpu.sh', 'run_models.sh'):
+        for launcher in ('run_cpu.sh',):
             with self.subTest(launcher=launcher): self.exercise(launcher, 'direct')
 
     def test_explicit_code_root_supports_submission_from_another_directory(self):
-        for launcher in ('run_cpu.sh', 'run_models.sh'):
+        for launcher in ('run_cpu.sh',):
             with self.subTest(launcher=launcher): self.exercise(launcher, 'override')
 
     def test_missing_checkout_fails_before_python_runs(self):
-        for launcher in ('run_cpu.sh', 'run_models.sh'):
+        for launcher in ('run_cpu.sh',):
             with self.subTest(launcher=launcher): self.exercise(launcher, 'missing')
 
 

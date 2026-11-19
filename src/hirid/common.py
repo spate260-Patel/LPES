@@ -32,12 +32,21 @@ def reader(paths):
     return f"read_csv_auto({items}, header=true, union_by_name=true, sample_size=100000)"
 
 
+def describe_files(con, paths):
+    try:
+        return con.execute(f"DESCRIBE SELECT * FROM {reader(paths)}").fetchall()
+    except Exception as exc:
+        raise RuntimeError('Cannot parse table file(s): ' + ', '.join(str(p) for p in paths)
+                           + '. Run inspect_frozen.py for per-file schema diagnostics. '
+                           + 'No parsing errors have been ignored.') from exc
+
+
 def discover(con, root):
     groups = {}
     for path in sorted((root / "tables").rglob('*')):
         if not path.is_file() or not (path.name.endswith('.parquet') or path.name.endswith('.csv') or path.name.endswith('.csv.gz')):
             continue
-        schema = con.execute(f"DESCRIBE SELECT * FROM {reader([path])}").fetchall()
+        schema = describe_files(con, [path])
         names = {r[0].lower() for r in schema}
         if {'patientid', 'variableid', 'datetime', 'value'} <= names:
             kind = 'observations'
@@ -59,7 +68,7 @@ def discover(con, root):
             paths = [p for p in paths if p.suffix == '.parquet']
             groups[name] = paths
         expression = reader(paths)
-        schema = con.execute(f"DESCRIBE SELECT * FROM {expression}").fetchall()
+        schema = describe_files(con, paths)
         lowered = [r[0].lower() for r in schema]
         if len(lowered) != len(set(lowered)):
             raise ValueError(f"Ambiguous columns in {name}")
