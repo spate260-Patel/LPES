@@ -150,7 +150,26 @@ The initial respiratory-rate choice (ID 5685) had low coverage and implausibly h
 
 All 16,514 admissions with *any* of these three respiratory-rate IDs had ID 300, so combining IDs would **not increase admission coverage**. ID 300 is the best **provisional** respiratory-rate source, but its maximum patient-level mean (230.3/min) requires an extreme-value audit. Do not merge 300/310/5685 without verifying instrument semantics in the preprocessed reference mapping.
 
-**Not yet verified:** a follow-up notebook cell was drafted to screen ID 300 to 5–60/min and replace the old `vital_5685_*` columns. No execution results for that cleaning step have been supplied, so the cleaned feature file is *not claimed to exist*.
+### Completed follow-up: ID 300 cleaning (reported 2026-11-20)
+
+The follow-up cell **has now been executed successfully**, scanning all 250 raw-observation partitions again, retaining ID 300 and applying the same tentative timing/status screen as the earlier vital-feature analysis, then screening respiratory-rate values to **5–60 breaths/min** (inclusive).
+
+| Metric | Observed result |
+| --- | ---: |
+| Initial first-24h eligible ID-300 rows | 5,553,869 |
+| Rows excluded by preliminary 5–60/min screen | 11,608 (0.21%) |
+| Retained observations | **5,542,261** |
+| Admissions with cleaned respiratory-rate feature | **16,514 / 16,591 (99.54%)** |
+| Missing respiratory-rate feature | **0.46%** |
+| Mean of admission-level cleaned means | **17.6212 /min** |
+| Median of admission-level cleaned means | **16.8830 /min** |
+| 10th / 90th percentiles of admission-level means | 12.5761 / 23.4950 /min |
+| Min / max of admission-level means | 7.0226 / 47.7348 /min |
+| Updated patient-level feature matrix | **16,591 rows × 35 columns** |
+
+The code **replaced the five `vital_5685_*` columns** with corresponding `vital_300_*` aggregates (mean, minimum, maximum, std, n). The cleaned dataset was saved **locally on ASU Sol only** as `~/HiRID_24h_vitals_features_cleaned.parquet`; it was **not uploaded to GitHub**.
+
+**Caveat:** 5–60/min is an exploratory quality screen, not a confirmed clinically valid range for every population or device. We have not independently rerun the notebook or audited the precise status-bit semantics. Preserve original data and compare the effects of this filtering rule in later sensitivity analyses.
 
 ## 7. Open scientific and implementation questions
 
