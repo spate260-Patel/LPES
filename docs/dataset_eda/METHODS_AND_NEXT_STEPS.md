@@ -7,12 +7,11 @@ This new EDA documentation is **complementary** to the implemented MiGHT-EHR rep
 ### Finished and documented
 
 - MIMIC-IV v3.1: table-level demographics, admissions, ICU LOS, diagnosis/procedure counts, laboratory and ICU chart-event completeness, timestamp inconsistencies, and preliminary readmission definition.
-- HiRID: complete general-table, observation (250 partitions), pharmaceutical (250 partitions), reference mappings, medication exposure, unadjusted mortality comparisons, first-24h observation-evidence cohort, initial vital features, and respiratory-source comparison.
+- HiRID: complete general-table, observation (250 partitions), pharmaceutical (250 partitions), reference mappings, medication exposure, unadjusted mortality comparisons, first-24h observation-evidence cohort, initial vital features, respiratory-source comparison, and the completed ID-300 respiratory-rate cleaning (16,514 / 16,591 admissions, 99.54% coverage).
 - Results are **aggregate notebook outputs** observed in the user's Sol sessions; the original data and generated features were not copied to GitHub.
 
 ### Work drafted but not yet shown as executed
 
-- HiRID respiratory ID 300 cleaning (5–60/min preliminary screen), updating the local patient-level feature table, and computing its final post-screen coverage.
 - HiRID laboratory feature extraction, exact landmark eligibility validation, medication-event semantic audit, and mortality model training on the newly engineered features.
 - Cross-hospital/dataset harmonization of observation variables and aligned outcome definitions.
 
@@ -41,7 +40,7 @@ This new EDA documentation is **complementary** to the implemented MiGHT-EHR rep
 
 ## Suggested next work, in order
 
-1. **HiRID QA:** finish/execute ID 300 respiratory-rate cleaning; compare outliers, availability offsets, status semantics, and the preprocessed mapping.
+1. **HiRID QA:** respiratory ID 300 screening is completed (5,542,261 rows retained, 11,608 screened out); next compare alternative plausible ranges, availability offsets, status semantics, and the preprocessed mapping.
 2. **HiRID feature engineering:** add first-24h labs and non-leaking medication exposure (frequency/units/routes only if interpretable), then audit missingness by outcome.
 3. **Cohort sensitivity:** compare observation-evidence 24h proxy against alternative observable endpoints / landmark definitions; state survival-to-landmark uncertainty.
 4. **Baseline modeling:** mortality with demographics; then vitals; then vitals+labs; then medication exposure. Use stratified validation, AUROC, AUPRC, calibration, and subgroup/error checks.
