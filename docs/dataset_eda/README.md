@@ -30,4 +30,30 @@ This directory tracks the new EDA alongside the existing MiGHT-EHR replication i
 
 ## Re-run materials
 
-The analysis to date was performed interactively in notebooks on Sol. For HiRID, the raw files were nested archives inside `HiRID.zip` (reference CSV and observation/pharma Parquet tarballs); for MIMIC-IV the original credentialed v3.1 files remained on Sol. The exact notebook histories and the patient-level Parquet output are not in this repo. Detailed procedures, filters, and observed outputs are preserved in the linked reports for reproducibility and review.
+The analysis to date was performed interactively in notebooks on Sol. For HiRID, the raw files were nested archives inside `HiRID.zip` (reference CSV and observation/pharma Parquet tarballs); for MIMIC-IV the original credentialed v3.1 files remained on Sol. The exact notebook histories and the patient-level Parquet output are not in this repo.
+
+Two **new, read-only audit helpers** are available in `src/analysis/`. They print **aggregate counts only**; they have not yet been rerun against the original full datasets from this GitHub session.
+
+```bash
+# Run these ONLY inside the authorized ASU Sol environment.
+python src/analysis/mimic4_eda_audit.py \
+  --source "$HOME/Downloads/mimic-iv-3.1 (1).zip" \
+  --tables patients admissions icustays
+
+# Full MIMIC lab/chart counts are expensive:
+python src/analysis/mimic4_eda_audit.py \
+  --source "$HOME/Downloads/mimic-iv-3.1 (1).zip" \
+  --tables labevents chartevents
+
+# Quick HiRID metadata and scan:
+python src/analysis/hirid_eda_audit.py \
+  --zip "$HOME/Downloads/HiRID.zip" --section general
+python src/analysis/hirid_eda_audit.py \
+  --zip "$HOME/Downloads/HiRID.zip" --section all --max-parts 10
+
+# Full raw HiRID scans (250 partitions each):
+python src/analysis/hirid_eda_audit.py \
+  --zip "$HOME/Downloads/HiRID.zip" --section all
+```
+
+These helpers cover raw table checks, timestamp counters, and early medication exposure counts. They **do not fully reconstruct** interactive clinical-feature engineering, 24h mortality comparison tables, or the existing model-training pipeline. The reports preserve the analysis definitions and explicitly flag which notebook stages still need validation.
