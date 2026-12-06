@@ -1,0 +1,318 @@
+{
+ "groups": {
+  "E5-joint": {
+   "runs": [
+    "e2_adp_joint_s612"
+   ],
+   "per_run": [
+    {
+     "mort_n": 285,
+     "mort_prev": 0.15789473684210525,
+     "mort_auroc": 0.6886111111111111,
+     "mort_auprc": 0.261736698826136,
+     "mort_brier_raw": 0.5329094010982641,
+     "mort_ece_raw": 0.6239557704251063,
+     "mort_brier_cal": 0.12753208216221235,
+     "mort_ece_cal": 0.03358536119147042,
+     "mort_threshold_val": 0.8914755284686049,
+     "mort_precision": 0.27450980392156865,
+     "mort_recall": 0.6222222222222222,
+     "mort_f1": 0.38095238095238093,
+     "mort_acc": 0.6807017543859649,
+     "mort_confusion": [
+      166,
+      74,
+      17,
+      28
+     ],
+     "readm_n": 285,
+     "readm_prev": 0.07719298245614035,
+     "readm_auroc": 0.8015900449360526,
+     "readm_auprc": 0.3293118714069577,
+     "readm_brier_raw": 0.14216044229670732,
+     "readm_ece_raw": 0.21527998049216543,
+     "readm_brier_cal": 0.0650313942643863,
+     "readm_ece_cal": 0.0257849237540321,
+     "readm_threshold_val": 0.5476296453916724,
+     "readm_precision": 0.2,
+     "readm_recall": 0.5909090909090909,
+     "readm_f1": 0.2988505747126437,
+     "readm_acc": 0.7859649122807018,
+     "readm_confusion": [
+      211,
+      52,
+      "<10",
+      13
+     ],
+     "los_acc": 0.4152947424322889,
+     "los_auroc": 0.7666997491269206,
+     "los_f1": 0.3473111713784419,
+     "drug_auroc": 0.9451155492389306,
+     "drug_auprc": 0.5992393982186848,
+     "drug_jaccard": 0.3991644448876813,
+     "mean_auroc": 0.8005041136032537
+    }
+   ]
+  },
+  "V2-joint": {
+   "runs": [
+    "v2base_joint_s612"
+   ],
+   "per_run": [
+    {
+     "mort_n": 285,
+     "mort_prev": 0.15789473684210525,
+     "mort_auroc": 0.7055555555555555,
+     "mort_auprc": 0.2865427377072244,
+     "mort_brier_raw": 0.45894122409567323,
+     "mort_ece_raw": 0.557343289497913,
+     "mort_brier_cal": 0.12574739323781703,
+     "mort_ece_cal": 0.03858571570940881,
+     "mort_threshold_val": 0.8772669113984629,
+     "mort_precision": 0.3142857142857143,
+     "mort_recall": 0.4888888888888889,
+     "mort_f1": 0.3826086956521739,
+     "mort_acc": 0.7508771929824561,
+     "mort_confusion": [
+      192,
+      48,
+      23,
+      22
+     ],
+     "readm_n": 285,
+     "readm_prev": 0.07719298245614035,
+     "readm_auroc": 0.729346698928448,
+     "readm_auprc": 0.1789713743608042,
+     "readm_brier_raw": 0.14812131847313986,
+     "readm_ece_raw": 0.2541363375751595,
+     "readm_brier_cal": 0.06861750453512376,
+     "readm_ece_cal": 0.018843833424014817,
+     "readm_threshold_val": 0.37913867831230164,
+     "readm_precision": 0.13636363636363635,
+     "readm_recall": 0.6818181818181818,
+     "readm_f1": 0.22727272727272727,
+     "readm_acc": 0.6421052631578947,
+     "readm_confusion": [
+      168,
+      95,
+      "<10",
+      15
+     ],
+     "los_acc": 0.4158258098778545,
+     "los_auroc": 0.7947623917355472,
+     "los_f1": 0.37040164174628815,
+     "drug_auroc": 0.9478902433597743,
+     "drug_auprc": 0.624700092661319,
+     "drug_jaccard": 0.414938576971212,
+     "mean_auroc": 0.7943887223948312
+    }
+   ]
+  },
+  "E5-CV-in-joint": {
+   "runs": [
+    "e2_adp_jointcv_s612"
+   ],
+   "per_run": [
+    {
+     "mort_n": 285,
+     "mort_prev": 0.15789473684210525,
+     "mort_auroc": 0.5798148148148149,
+     "mort_auprc": 0.18926672904164651,
+     "mort_brier_raw": 0.22731338883257643,
+     "mort_ece_raw": 0.2586986979502335,
+     "mort_brier_cal": 0.13648686272434152,
+     "mort_ece_cal": 0.047712805315612124,
+     "mort_threshold_val": 0.6172880909422866,
+     "mort_precision": 0.19642857142857142,
+     "mort_recall": 0.24444444444444444,
+     "mort_f1": 0.21782178217821782,
+     "mort_acc": 0.7228070175438597,
+     "mort_confusion": [
+      195,
+      45,
+      34,
+      11
+     ],
+     "readm_n": 285,
+     "readm_prev": 0.07719298245614035,
+     "readm_auroc": 0.7860352575181473,
+     "readm_auprc": 0.19752898011772096,
+     "readm_brier_raw": 0.1702213939573611,
+     "readm_ece_raw": 0.20893565432255087,
+     "readm_brier_cal": 0.06656642759416367,
+     "readm_ece_cal": 0.03188248852590148,
+     "readm_threshold_val": 0.23189700469249433,
+     "readm_precision": 0.1623931623931624,
+     "readm_recall": 0.8636363636363636,
+     "readm_f1": 0.2733812949640288,
+     "readm_acc": 0.6456140350877193,
+     "readm_confusion": [
+      165,
+      98,
+      "<10",
+      19
+     ],
+     "los_acc": 0.35847052575677113,
+     "los_auroc": 0.7656259007506911,
+     "los_f1": 0.2820133872224736,
+     "drug_auroc": 0.9476126128704063,
+     "drug_auprc": 0.6254607661316601,
+     "drug_jaccard": 0.41093836468661404,
+     "mean_auroc": 0.769772146488515
+    }
+   ]
+  },
+  "E5-IV-to-III-transfer": {
+   "runs": [
+    "e2_adp_xfer_s612"
+   ],
+   "per_run": [
+    {
+     "mort_n": 285,
+     "mort_prev": 0.15789473684210525,
+     "mort_auroc": 0.6380555555555555,
+     "mort_auprc": 0.2189284355564702,
+     "mort_brier_raw": 0.2208775774109346,
+     "mort_ece_raw": 0.26757864454074914,
+     "mort_brier_cal": 0.13284971658566047,
+     "mort_ece_cal": 0.04682085233357061,
+     "mort_threshold_val": 0.4281990031735236,
+     "mort_precision": 0.23308270676691728,
+     "mort_recall": 0.6888888888888889,
+     "mort_f1": 0.34831460674157305,
+     "mort_acc": 0.5929824561403508,
+     "mort_confusion": [
+      138,
+      102,
+      14,
+      31
+     ],
+     "readm_n": 285,
+     "readm_prev": 0.07719298245614035,
+     "readm_auroc": 0.7879363982025579,
+     "readm_auprc": 0.24988573476998033,
+     "readm_brier_raw": 0.16746131807398454,
+     "readm_ece_raw": 0.21968111115191022,
+     "readm_brier_cal": 0.0659439955409265,
+     "readm_ece_cal": 0.02353992946581413,
+     "readm_threshold_val": 0.4163493761695734,
+     "readm_precision": 0.18556701030927836,
+     "readm_recall": 0.8181818181818182,
+     "readm_f1": 0.3025210084033613,
+     "readm_acc": 0.7087719298245614,
+     "readm_confusion": [
+      184,
+      79,
+      "<10",
+      18
+     ],
+     "los_acc": 0.4439723844928306,
+     "los_auroc": 0.7883598500671545,
+     "los_f1": 0.3893595393159792,
+     "drug_auroc": 0.9529551083548828,
+     "drug_auprc": 0.6568127690659802,
+     "drug_jaccard": 0.43901825878619677,
+     "mean_auroc": 0.7918267280450377
+    }
+   ]
+  }
+ },
+ "bootstrap": [
+  {
+   "model": "E5-joint",
+   "vs": "E5-CV-in-joint",
+   "task": "mort",
+   "diff": "+10.88",
+   "95% CI (patient bootstrap)": "[+1.71, +20.37]",
+   "verdict": "better"
+  },
+  {
+   "model": "E5-joint",
+   "vs": "E5-CV-in-joint",
+   "task": "readm",
+   "diff": "+1.56",
+   "95% CI (patient bootstrap)": "[-6.41, +11.06]",
+   "verdict": "no significant difference"
+  },
+  {
+   "model": "E5-joint",
+   "vs": "E5-CV-in-joint",
+   "task": "los",
+   "diff": "+0.11",
+   "95% CI (patient bootstrap)": "[-0.91, +1.02]",
+   "verdict": "no significant difference"
+  },
+  {
+   "model": "E5-joint",
+   "vs": "E5-CV-in-joint",
+   "task": "drug",
+   "diff": "-0.25",
+   "95% CI (patient bootstrap)": "[-0.38, -0.10]",
+   "verdict": "worse"
+  },
+  {
+   "model": "V2-joint",
+   "vs": "E5-CV-in-joint",
+   "task": "mort",
+   "diff": "+12.57",
+   "95% CI (patient bootstrap)": "[+3.96, +21.82]",
+   "verdict": "better"
+  },
+  {
+   "model": "V2-joint",
+   "vs": "E5-CV-in-joint",
+   "task": "readm",
+   "diff": "-5.67",
+   "95% CI (patient bootstrap)": "[-17.42, +4.41]",
+   "verdict": "no significant difference"
+  },
+  {
+   "model": "V2-joint",
+   "vs": "E5-CV-in-joint",
+   "task": "los",
+   "diff": "+2.91",
+   "95% CI (patient bootstrap)": "[+2.06, +3.71]",
+   "verdict": "better"
+  },
+  {
+   "model": "V2-joint",
+   "vs": "E5-CV-in-joint",
+   "task": "drug",
+   "diff": "+0.03",
+   "95% CI (patient bootstrap)": "[-0.10, +0.16]",
+   "verdict": "no significant difference"
+  },
+  {
+   "model": "E5-IV-to-III-transfer",
+   "vs": "E5-CV-in-joint",
+   "task": "mort",
+   "diff": "+5.82",
+   "95% CI (patient bootstrap)": "[-0.96, +12.62]",
+   "verdict": "no significant difference"
+  },
+  {
+   "model": "E5-IV-to-III-transfer",
+   "vs": "E5-CV-in-joint",
+   "task": "readm",
+   "diff": "+0.19",
+   "95% CI (patient bootstrap)": "[-8.44, +9.62]",
+   "verdict": "no significant difference"
+  },
+  {
+   "model": "E5-IV-to-III-transfer",
+   "vs": "E5-CV-in-joint",
+   "task": "los",
+   "diff": "+2.27",
+   "95% CI (patient bootstrap)": "[+1.42, +3.09]",
+   "verdict": "better"
+  },
+  {
+   "model": "E5-IV-to-III-transfer",
+   "vs": "E5-CV-in-joint",
+   "task": "drug",
+   "diff": "+0.53",
+   "95% CI (patient bootstrap)": "[+0.42, +0.64]",
+   "verdict": "better"
+  }
+ ]
+}

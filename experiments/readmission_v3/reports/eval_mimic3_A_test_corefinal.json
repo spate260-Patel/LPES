@@ -1,0 +1,232 @@
+{
+ "groups": {
+  "V2": {
+   "runs": [
+    "v2base_m3_s612"
+   ],
+   "per_run": [
+    {
+     "mort_n": 978,
+     "mort_prev": 0.11758691206543967,
+     "mort_auroc": 0.6407375686432565,
+     "mort_auprc": 0.17897138009827024,
+     "mort_brier_raw": 0.1661593097092688,
+     "mort_ece_raw": 0.22127811294925115,
+     "mort_brier_cal": 0.10148739573863572,
+     "mort_ece_cal": 0.013129086374589696,
+     "mort_threshold_val": 0.40507308847012635,
+     "mort_precision": 0.17971014492753623,
+     "mort_recall": 0.5391304347826087,
+     "mort_f1": 0.26956521739130435,
+     "mort_acc": 0.656441717791411,
+     "mort_confusion": [
+      580,
+      283,
+      53,
+      62
+     ],
+     "readm_n": 978,
+     "readm_prev": 0.06646216768916155,
+     "readm_auroc": 0.7057713370966383,
+     "readm_auprc": 0.1753314359742704,
+     "readm_brier_raw": 0.18862077799175428,
+     "readm_ece_raw": 0.3185478426946483,
+     "readm_brier_cal": 0.05969926938301215,
+     "readm_ece_cal": 0.021519172177974034,
+     "readm_threshold_val": 0.6925342065446517,
+     "readm_precision": 0.20454545454545456,
+     "readm_recall": 0.27692307692307694,
+     "readm_f1": 0.23529411764705882,
+     "readm_acc": 0.8803680981595092,
+     "readm_confusion": [
+      843,
+      70,
+      47,
+      18
+     ],
+     "los_acc": 0.41335608091640264,
+     "los_auroc": 0.7687814758998919,
+     "los_f1": 0.35231618317458285,
+     "drug_auroc": 0.944375933617954,
+     "drug_auprc": 0.6365799971662991,
+     "drug_jaccard": 0.42384216543049436,
+     "mean_auroc": 0.7649165788144351
+    }
+   ]
+  },
+  "E5-adapter": {
+   "runs": [
+    "e2_adp_m3_s612"
+   ],
+   "per_run": [
+    {
+     "mort_n": 978,
+     "mort_prev": 0.11758691206543967,
+     "mort_auroc": 0.6478311249937023,
+     "mort_auprc": 0.2004211204025055,
+     "mort_brier_raw": 0.2267304897627702,
+     "mort_ece_raw": 0.3054729773775352,
+     "mort_brier_cal": 0.10104588020608017,
+     "mort_ece_cal": 0.013671714005581325,
+     "mort_threshold_val": 0.5885539426523096,
+     "mort_precision": 0.1978798586572438,
+     "mort_recall": 0.48695652173913045,
+     "mort_f1": 0.2814070351758794,
+     "mort_acc": 0.7075664621676891,
+     "mort_confusion": [
+      636,
+      227,
+      59,
+      56
+     ],
+     "readm_n": 978,
+     "readm_prev": 0.06646216768916155,
+     "readm_auroc": 0.7225882551183755,
+     "readm_auprc": 0.1543395924743761,
+     "readm_brier_raw": 0.22968434051596676,
+     "readm_ece_raw": 0.31510532299839417,
+     "readm_brier_cal": 0.06022806599494127,
+     "readm_ece_cal": 0.021257342365602224,
+     "readm_threshold_val": 0.6811502440010799,
+     "readm_precision": 0.12396694214876033,
+     "readm_recall": 0.46153846153846156,
+     "readm_f1": 0.19543973941368079,
+     "readm_acc": 0.7474437627811861,
+     "readm_confusion": [
+      701,
+      212,
+      35,
+      30
+     ],
+     "los_acc": 0.3726541554959786,
+     "los_auroc": 0.7683454387718247,
+     "los_f1": 0.30942571484401954,
+     "drug_auroc": 0.9438069025333033,
+     "drug_auprc": 0.6279407094372577,
+     "drug_jaccard": 0.41720038727571623,
+     "mean_auroc": 0.7706429303543014
+    }
+   ]
+  },
+  "V2+frozen-adapter-head": {
+   "runs": [
+    "v2base_m3_s612__head_adp_balanced"
+   ],
+   "per_run": [
+    {
+     "mort_n": 978,
+     "mort_prev": 0.11758691206543967,
+     "mort_auroc": 0.6407375686432565,
+     "mort_auprc": 0.17897138009827024,
+     "mort_brier_raw": 0.1661593097092688,
+     "mort_ece_raw": 0.22127811294925115,
+     "mort_brier_cal": 0.10148739573863572,
+     "mort_ece_cal": 0.013129086374589696,
+     "mort_threshold_val": 0.40507308847012635,
+     "mort_precision": 0.17971014492753623,
+     "mort_recall": 0.5391304347826087,
+     "mort_f1": 0.26956521739130435,
+     "mort_acc": 0.656441717791411,
+     "mort_confusion": [
+      580,
+      283,
+      53,
+      62
+     ],
+     "readm_n": 978,
+     "readm_prev": 0.06646216768916155,
+     "readm_auroc": 0.7350240121324458,
+     "readm_auprc": 0.17929486462624009,
+     "readm_brier_raw": 0.16897852227923027,
+     "readm_ece_raw": 0.28806594612956776,
+     "readm_brier_cal": 0.05914659299091064,
+     "readm_ece_cal": 0.019475093400446807,
+     "readm_threshold_val": 0.5505102048150631,
+     "readm_precision": 0.14027149321266968,
+     "readm_recall": 0.47692307692307695,
+     "readm_f1": 0.21678321678321677,
+     "readm_acc": 0.7709611451942741,
+     "readm_confusion": [
+      723,
+      190,
+      34,
+      31
+     ],
+     "los_acc": 0.41335608091640264,
+     "los_auroc": 0.7687814758998919,
+     "los_f1": 0.35231618317458285,
+     "drug_auroc": 0.944375933617954,
+     "drug_auprc": 0.6365799971662991,
+     "drug_jaccard": 0.42384216543049436,
+     "mean_auroc": 0.7722297475733871
+    }
+   ]
+  }
+ },
+ "bootstrap": [
+  {
+   "model": "E5-adapter",
+   "vs": "V2",
+   "task": "mort",
+   "diff": "+0.71",
+   "95% CI (patient bootstrap)": "[-1.94, +3.55]",
+   "verdict": "no significant difference"
+  },
+  {
+   "model": "E5-adapter",
+   "vs": "V2",
+   "task": "readm",
+   "diff": "+1.68",
+   "95% CI (patient bootstrap)": "[-3.41, +6.93]",
+   "verdict": "no significant difference"
+  },
+  {
+   "model": "E5-adapter",
+   "vs": "V2",
+   "task": "los",
+   "diff": "-0.04",
+   "95% CI (patient bootstrap)": "[-0.46, +0.31]",
+   "verdict": "no significant difference"
+  },
+  {
+   "model": "E5-adapter",
+   "vs": "V2",
+   "task": "drug",
+   "diff": "-0.06",
+   "95% CI (patient bootstrap)": "[-0.11, -0.00]",
+   "verdict": "worse"
+  },
+  {
+   "model": "V2+frozen-adapter-head",
+   "vs": "V2",
+   "task": "mort",
+   "diff": "+0.00",
+   "95% CI (patient bootstrap)": "[+0.00, +0.00]",
+   "verdict": "no significant difference"
+  },
+  {
+   "model": "V2+frozen-adapter-head",
+   "vs": "V2",
+   "task": "readm",
+   "diff": "+2.93",
+   "95% CI (patient bootstrap)": "[+0.67, +5.27]",
+   "verdict": "better"
+  },
+  {
+   "model": "V2+frozen-adapter-head",
+   "vs": "V2",
+   "task": "los",
+   "diff": "+0.00",
+   "95% CI (patient bootstrap)": "[+0.00, +0.00]",
+   "verdict": "no significant difference"
+  },
+  {
+   "model": "V2+frozen-adapter-head",
+   "vs": "V2",
+   "task": "drug",
+   "diff": "+0.00",
+   "95% CI (patient bootstrap)": "[+0.00, +0.00]",
+   "verdict": "no significant difference"
+  }
+ ]
+}

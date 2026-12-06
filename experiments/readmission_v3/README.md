@@ -60,6 +60,21 @@ Final model ("E5") = V2 + discharge-feature adapter on the readmission head only
 - Non-graph HistGradientBoosting with the same discharge features: readmission 72.71 (Track A), 77.55 (B30).
 - Frozen-encoder heads: loss choice (natural/weighted/focal/balanced) changes readmission by < 0.2 AUROC; a frozen V2 encoder + adapter head reaches 69.2 val AUROC with all other tasks unchanged.
 
+## Final significance tests (patient-clustered paired bootstrap, 1,000 resamples, 95% CI; V3 = 3 seeds vs V2 = 3 seeds)
+| Comparison | Mortality | Readmission | LoS | Drug |
+|---|---|---|---|---|
+| MIMIC-IV Track A, test_core: V3 vs V2 | +0.22 [-0.45, +0.87] | **+4.05 [+3.31, +4.75]** | -0.04 [-0.11, +0.04] | -0.24 [-0.25, -0.22] |
+| MIMIC-IV Track A, test_all: V3 vs V2 | +0.37 [-0.20, +0.94] | **+3.70 [+3.16, +4.23]** | -0.20 [-0.26, -0.14] | -0.27 [-0.28, -0.26] |
+| MIMIC-IV Track A: frozen V2 encoder + adapter head vs V2 | +0.34 [-0.26, +1.01] | **+3.38 [+2.67, +4.15]** | 0.00 [-0.05, +0.07] | +0.07 [+0.06, +0.07] |
+| MIMIC-IV B30 (clinical label): V3 vs V2 (seed 612) | +0.70 [-0.67, +2.00] | **+0.59 [+0.29, +0.90]** | -0.47 [-0.59, -0.34] | -0.09 [-0.11, -0.08] |
+| MIMIC-III: V3 vs V2 (seed 612) | +0.71 [-1.94, +3.55] | +1.68 [-3.41, +6.93] | -0.04 [-0.46, +0.31] | -0.06 [-0.11, -0.00] |
+| MIMIC-III: frozen V2 encoder + adapter head vs V2 | 0 | **+2.93 [+0.67, +5.27]** | 0 | 0 |
+| Joint graph, MIMIC-IV test visits: V3 vs V2 | +0.27 [-0.84, +1.40] | **+4.06 [+3.23, +4.98]** | -0.28 [-0.42, -0.13] | -0.16 [-0.17, -0.14] |
+| CareVue test (22 readmissions): IV->III transfer vs CareVue-only | +5.82 [-0.96, +12.62] | +0.19 [-8.44, +9.62] | +2.27 [+1.42, +3.09] | +0.53 [+0.42, +0.64] |
+
+Reports: `reports/eval_*final*.md`, `eval_*cv*.md`, `eval_joint_A_test_coreiv.md`. Confusion-matrix cells below 10 are shown as `<10`.
+A frozen V2 encoder with a discharge-adapter head gives most of the readmission gain (+3.4) while leaving mortality, LoS and drug exactly as V2.
+
 ## What is (and is not) in this branch
 Included: code, pipeline scripts, queue config, aggregate metrics (`results_aggregate/*/best.json, config.json, history.jsonl, metrics.json`), reports.
 Not included (PhysioNet DUA): MIMIC data, processed features/labels, graphs, checkpoints, row-level predictions (`pred_*.npz`), logs. They stay on ASU Sol under `/scratch/<user>/lpes/`.
