@@ -1,0 +1,20 @@
+{
+ "args": {
+  "data": "mimic4",
+  "feats": "hist_disch",
+  "readm_label": "A",
+  "tasks": "readm",
+  "seed": 612,
+  "disch_groups": "los",
+  "max_iter": 400
+ },
+ "val/readm_auroc": 0.6952920234727136,
+ "val/readm_aupr": 0.3139518993391467,
+ "val/readm_prev": 0.14958378574013753,
+ "test_core/readm_auroc": 0.718534295204517,
+ "test_core/readm_aupr": 0.33710950823569646,
+ "test_core/readm_prev": 0.1437476854709295,
+ "test_all/readm_auroc": 0.705189628990391,
+ "test_all/readm_aupr": 0.3369793506151156,
+ "test_all/readm_prev": 0.14979594811252003
+}

@@ -1,0 +1,7 @@
+{
+ "base_exp": "v2base_m3_s612",
+ "variant": "mlp_balanced",
+ "label": "A",
+ "val_readm_auroc": 0.6980115990057996,
+ "epoch": 3
+}

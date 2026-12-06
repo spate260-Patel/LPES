@@ -1,0 +1,7 @@
+{
+ "base_exp": "e1_hist_s612",
+ "variant": "adp_focal",
+ "label": "A",
+ "val_readm_auroc": 0.6951982101776362,
+ "epoch": 20
+}

@@ -1,0 +1,232 @@
+{
+ "groups": {
+  "V2": {
+   "runs": [
+    "v2base_m3_s612"
+   ],
+   "per_run": [
+    {
+     "mort_n": 978,
+     "mort_prev": 0.11758691206543967,
+     "mort_auroc": 0.6407375686432565,
+     "mort_auprc": 0.17897138009827024,
+     "mort_brier_raw": 0.1661593097092688,
+     "mort_ece_raw": 0.22127811294925115,
+     "mort_brier_cal": 0.10148739573863572,
+     "mort_ece_cal": 0.013129086374589696,
+     "mort_threshold_val": 0.40507308847012635,
+     "mort_precision": 0.17971014492753623,
+     "mort_recall": 0.5391304347826087,
+     "mort_f1": 0.26956521739130435,
+     "mort_acc": 0.656441717791411,
+     "mort_confusion": [
+      580,
+      283,
+      53,
+      62
+     ],
+     "readm_n": 978,
+     "readm_prev": 0.06646216768916155,
+     "readm_auroc": 0.7057713370966383,
+     "readm_auprc": 0.1753314359742704,
+     "readm_brier_raw": 0.18862077799175428,
+     "readm_ece_raw": 0.3185478426946483,
+     "readm_brier_cal": 0.05969926938301215,
+     "readm_ece_cal": 0.021519172177974034,
+     "readm_threshold_val": 0.6925342065446517,
+     "readm_precision": 0.20454545454545456,
+     "readm_recall": 0.27692307692307694,
+     "readm_f1": 0.23529411764705882,
+     "readm_acc": 0.8803680981595092,
+     "readm_confusion": [
+      843,
+      70,
+      47,
+      18
+     ],
+     "los_acc": 0.41335608091640264,
+     "los_auroc": 0.7687814758998919,
+     "los_f1": 0.35231618317458285,
+     "drug_auroc": 0.944375933617954,
+     "drug_auprc": 0.6365799971662991,
+     "drug_jaccard": 0.42384216543049436,
+     "mean_auroc": 0.7649165788144351
+    }
+   ]
+  },
+  "E1-hist": {
+   "runs": [
+    "e1_hist_m3_s612"
+   ],
+   "per_run": [
+    {
+     "mort_n": 978,
+     "mort_prev": 0.11758691206543967,
+     "mort_auroc": 0.6374527684014308,
+     "mort_auprc": 0.1792819888800749,
+     "mort_brier_raw": 0.2149811910701653,
+     "mort_ece_raw": 0.2968339273422302,
+     "mort_brier_cal": 0.10163364338100561,
+     "mort_ece_cal": 0.011098988634579537,
+     "mort_threshold_val": 0.5585262620774638,
+     "mort_precision": 0.19343065693430658,
+     "mort_recall": 0.4608695652173913,
+     "mort_f1": 0.27249357326478146,
+     "mort_acc": 0.7106339468302658,
+     "mort_confusion": [
+      642,
+      221,
+      62,
+      53
+     ],
+     "readm_n": 978,
+     "readm_prev": 0.06646216768916155,
+     "readm_auroc": 0.6968068076501812,
+     "readm_auprc": 0.17316798309723058,
+     "readm_brier_raw": 0.21016820301692063,
+     "readm_ece_raw": 0.34651889876369196,
+     "readm_brier_cal": 0.06007988021396019,
+     "readm_ece_cal": 0.025266522446215123,
+     "readm_threshold_val": 0.6289957874211944,
+     "readm_precision": 0.14285714285714285,
+     "readm_recall": 0.4307692307692308,
+     "readm_f1": 0.21455938697318008,
+     "readm_acc": 0.7903885480572597,
+     "readm_confusion": [
+      745,
+      168,
+      37,
+      28
+     ],
+     "los_acc": 0.40287594443090424,
+     "los_auroc": 0.7715627497480034,
+     "los_f1": 0.3508611259851566,
+     "drug_auroc": 0.9438121038782631,
+     "drug_auprc": 0.6281431441155678,
+     "drug_jaccard": 0.41810580470381414,
+     "mean_auroc": 0.7624086074194697
+    }
+   ]
+  },
+  "E2-hist+adp": {
+   "runs": [
+    "e2_hist_adp_m3_s612"
+   ],
+   "per_run": [
+    {
+     "mort_n": 978,
+     "mort_prev": 0.11758691206543967,
+     "mort_auroc": 0.6309234722152249,
+     "mort_auprc": 0.18358967368719725,
+     "mort_brier_raw": 0.16919939724039354,
+     "mort_ece_raw": 0.22626186336784915,
+     "mort_brier_cal": 0.10182891589138446,
+     "mort_ece_cal": 0.01704102312986384,
+     "mort_threshold_val": 0.4511101773806981,
+     "mort_precision": 0.19391634980988592,
+     "mort_recall": 0.4434782608695652,
+     "mort_f1": 0.2698412698412698,
+     "mort_acc": 0.7177914110429447,
+     "mort_confusion": [
+      651,
+      212,
+      64,
+      51
+     ],
+     "readm_n": 978,
+     "readm_prev": 0.06646216768916155,
+     "readm_auroc": 0.7398769904794,
+     "readm_auprc": 0.17457946250916892,
+     "readm_brier_raw": 0.15554125985056322,
+     "readm_ece_raw": 0.23620992242361002,
+     "readm_brier_cal": 0.05958314737993913,
+     "readm_ece_cal": 0.02471147000994813,
+     "readm_threshold_val": 0.6217632968260461,
+     "readm_precision": 0.16447368421052633,
+     "readm_recall": 0.38461538461538464,
+     "readm_f1": 0.2304147465437788,
+     "readm_acc": 0.8292433537832311,
+     "readm_confusion": [
+      786,
+      127,
+      40,
+      25
+     ],
+     "los_acc": 0.3809407750426517,
+     "los_auroc": 0.7534734811876839,
+     "los_f1": 0.3089566551136054,
+     "drug_auroc": 0.9426701214540988,
+     "drug_auprc": 0.6253212767714877,
+     "drug_jaccard": 0.41339937353021255,
+     "mean_auroc": 0.7667360163341019
+    }
+   ]
+  }
+ },
+ "bootstrap": [
+  {
+   "model": "E1-hist",
+   "vs": "V2",
+   "task": "mort",
+   "diff": "-0.33",
+   "95% CI (patient bootstrap)": "[-3.94, +3.38]",
+   "verdict": "no significant difference"
+  },
+  {
+   "model": "E1-hist",
+   "vs": "V2",
+   "task": "readm",
+   "diff": "-0.90",
+   "95% CI (patient bootstrap)": "[-4.93, +3.41]",
+   "verdict": "no significant difference"
+  },
+  {
+   "model": "E1-hist",
+   "vs": "V2",
+   "task": "los",
+   "diff": "+0.28",
+   "95% CI (patient bootstrap)": "[-0.07, +0.56]",
+   "verdict": "no significant difference"
+  },
+  {
+   "model": "E1-hist",
+   "vs": "V2",
+   "task": "drug",
+   "diff": "-0.06",
+   "95% CI (patient bootstrap)": "[-0.10, -0.01]",
+   "verdict": "worse"
+  },
+  {
+   "model": "E2-hist+adp",
+   "vs": "V2",
+   "task": "mort",
+   "diff": "-0.98",
+   "95% CI (patient bootstrap)": "[-4.25, +2.34]",
+   "verdict": "no significant difference"
+  },
+  {
+   "model": "E2-hist+adp",
+   "vs": "V2",
+   "task": "readm",
+   "diff": "+3.41",
+   "95% CI (patient bootstrap)": "[-1.54, +8.08]",
+   "verdict": "no significant difference"
+  },
+  {
+   "model": "E2-hist+adp",
+   "vs": "V2",
+   "task": "los",
+   "diff": "-1.53",
+   "95% CI (patient bootstrap)": "[-1.89, -1.15]",
+   "verdict": "worse"
+  },
+  {
+   "model": "E2-hist+adp",
+   "vs": "V2",
+   "task": "drug",
+   "diff": "-0.17",
+   "95% CI (patient bootstrap)": "[-0.22, -0.12]",
+   "verdict": "worse"
+  }
+ ]
+}

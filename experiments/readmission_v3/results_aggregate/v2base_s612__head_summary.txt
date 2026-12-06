@@ -1,0 +1,12 @@
+Frozen encoder v2base_s612 (joint-training readmission head: val AUROC 65.69); label A
+     variant  val_readm_auroc  val_readm_auprc  epoch  sec
+adp_weighted            69.21            31.82     20    2
+   adp_focal            69.13            32.12     22    3
+ adp_natural            69.12            32.29     21    3
+adp_balanced            69.10            31.55     14    2
+mlp_balanced            66.06            28.05      2    2
+mlp_weighted            66.04            27.99      2    1
+ mlp_natural            66.02            27.92      2    2
+   mlp_focal            66.01            27.99      2    2
+lin_weighted            65.99            27.82      2    2
+ lin_natural            65.80            27.54      6    9

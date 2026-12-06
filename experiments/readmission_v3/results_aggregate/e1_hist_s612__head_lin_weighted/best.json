@@ -1,0 +1,7 @@
+{
+ "base_exp": "e1_hist_s612",
+ "variant": "lin_weighted",
+ "label": "A",
+ "val_readm_auroc": 0.6666873556020005,
+ "epoch": 6
+}

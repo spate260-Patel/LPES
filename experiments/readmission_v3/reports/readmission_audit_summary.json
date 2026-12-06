@@ -1,0 +1,34 @@
+{
+ "MIMIC-IV 3.1|core|A": {
+  "n": 163498,
+  "pos": 22576
+ },
+ "MIMIC-IV 3.1|elig|A": {
+  "n": 275548,
+  "pos": 40733
+ },
+ "MIMIC-IV 3.1|elig|B15": {
+  "n": 392765,
+  "pos": 60853
+ },
+ "MIMIC-IV 3.1|elig|B30": {
+  "n": 393770,
+  "pos": 90811
+ },
+ "MIMIC-III 1.4|core|A": {
+  "n": 9517,
+  "pos": 685
+ },
+ "MIMIC-III 1.4|elig|A": {
+  "n": 10915,
+  "pos": 826
+ },
+ "MIMIC-III 1.4|elig|B15": {
+  "n": 40089,
+  "pos": 1886
+ },
+ "MIMIC-III 1.4|elig|B30": {
+  "n": 39519,
+  "pos": 2913
+ }
+}
