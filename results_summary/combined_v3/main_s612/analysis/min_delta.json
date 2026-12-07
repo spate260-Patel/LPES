@@ -1,0 +1,10 @@
+{
+ "min_delta_rule": "1 x mean paired-difference bootstrap SE of the task's primary metric (main_s612, protocol v1)",
+ "min_delta": {
+  "mort": 0.0153,
+  "readm15_disch": 0.0012,
+  "los_admit": 0.0011,
+  "icu_los_24h": 0.0032,
+  "drug": 0.0008
+ }
+}
