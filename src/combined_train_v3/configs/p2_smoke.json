@@ -1,0 +1,70 @@
+{
+ "run_name": "p2_smoke",
+ "graph": "~/lpes/mightehr/processed/combined_graph_v3",
+ "tasks": [
+  "mort",
+  "readm15_disch",
+  "los_admit",
+  "icu_los_24h",
+  "drug"
+ ],
+ "main_tasks": [
+  "mort",
+  "readm15_disch",
+  "los_admit",
+  "icu_los_24h",
+  "drug"
+ ],
+ "task_weights": {
+  "mort": 1.0,
+  "readm15_disch": 1.0,
+  "los_admit": 1.0,
+  "icu_los_24h": 1.0,
+  "drug": 1.0
+ },
+ "batch_sizes": {
+  "mort": 512,
+  "readm15_disch": 512,
+  "los_admit": 512,
+  "icu_los_24h": 256,
+  "drug": 512
+ },
+ "eval_batch_size": 1024,
+ "steps_per_epoch": 20,
+ "max_epochs": 4,
+ "patience": 10,
+ "lr": 0.0005,
+ "weight_decay": 1e-05,
+ "warmup_steps": 500,
+ "min_lr_frac": 0.1,
+ "grad_clip": 1.0,
+ "accum_steps": 1,
+ "d": 128,
+ "heads": 8,
+ "layers": 2,
+ "dropout": 0.3,
+ "fanout": 10,
+ "max_hist": 50,
+ "pos_weight_cap": 10.0,
+ "class_weight_cap": 5.0,
+ "drug_filter": "valid_who_atc4",
+ "seed": 612,
+ "amp": false,
+ "exclude_train_datasets": {},
+ "init_checkpoint": null,
+ "freeze_encoder": false,
+ "encoder_lr_mult": 1.0,
+ "selection": {
+  "policy": "smoothed_per_task",
+  "window": 3,
+  "min_delta": {
+   "mort": 0.0153,
+   "readm15_disch": 0.0012,
+   "los_admit": 0.0011,
+   "icu_los_24h": 0.0032,
+   "drug": 0.0008
+  },
+  "task_patience": 8,
+  "derivation": "min_delta = 1 x paired-difference bootstrap SE per task from main_s612 validation (noise only, not scores)"
+ }
+}

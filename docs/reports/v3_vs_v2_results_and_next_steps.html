@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v3 vs v2 results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: audit report, clinical and plain; the finding first, then evidence, then what to do.
+   IDEA: a lab notebook audit page: headline finding, one comparison figure, ruled tables, ranked actions.
+   PICTURE: v3 minus v2 diverging bars on the metrics that are actually comparable, plus a best-epoch strip per task.
+   COLOUR and TYPE: white, ink #101418, slate, one yellow slab #ffd84a behind the key figure; Manrope 700 + 400.
+   LAYOUT: figure-first; findings beneath; tables; ranked next steps; caveats last. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#e9edf1);--sl:light-dark(#5b6670,#9aa6b1);
+--rule:light-dark(#dfe3e7,#2a3138);--soft:light-dark(#f3f5f7,#171c21);--y:#ffd84a;--up:light-dark(#1f6f4a,#5cc795);--dn:light-dark(#b3261e,#f08a80);--v2:light-dark(#8a96a1,#6b7680)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.08;margin:0 0 14px;text-wrap:balance;font-weight:700;max-width:24ch}
+h2{font-size:26px;line-height:1.15;margin:0 0 12px;text-wrap:balance}h3{font-size:17px;margin:0 0 6px}
+p{max-width:70ch;margin:0 0 12px}.sl{color:var(--sl)}.small{font-size:13px}
+.nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin-bottom:26px}.nav a{color:var(--sl);text-decoration:none;border-bottom:1px solid var(--rule)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(20px,4vw,56px);align-items:start}
+.kf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.kf div{border-top:1px solid var(--rule);padding-top:8px}.kf b{display:block;font-size:26px;white-space:nowrap}
+.slab{background:var(--y);color:#101418;padding:14px 16px;grid-column:1/-1;border:0!important}.slab b{font-size:clamp(30px,4vw,40px)}
+.bars{border-top:2px solid var(--ink);padding-top:10px}.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 5.2em;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule)}
+.track{position:relative;height:22px}.track::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px solid var(--sl)}
+.bar{position:absolute;top:3px;height:16px}.bar.u{background:var(--up)}.bar.d{background:var(--dn)}
+.val{text-align:right;font-weight:700;white-space:nowrap}.val.u{color:var(--up)}.val.d{color:var(--dn)}
+.lab small{display:block;color:var(--sl);font-size:13px}
+.axis{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 5.2em;gap:10px;font-size:13px;color:var(--sl)}.axis span{display:flex;justify-content:space-between}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.card{border-top:2px solid var(--ink);padding-top:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:10px;background:var(--soft);white-space:nowrap}
+.tag.ok{color:var(--up)}.tag.no{color:var(--dn)}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.alt{background:var(--soft)}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}ol.steps li{counter-increment:s;display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:8px;padding:14px 0;border-bottom:1px solid var(--rule)}
+ol.steps li::before{content:counter(s);font-weight:700;font-size:22px;line-height:1.1}
+.phase{margin:28px 0 4px;font-size:19px}.meta{font-size:13px;color:var(--sl);margin-top:4px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scroll-padding-top:72px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sl)}.stack td:empty{display:none}
+.row,.axis{grid-template-columns:minmax(0,1fr) 4.6em}.row .track{grid-column:1/-1;grid-row:2}.axis span{grid-column:1/-1}.axis>div{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<section class="band"><div class="wrap">
+<nav class="nav scroll"><a href="#compare">v2 vs v3</a><a href="#results">v3 results</a><a href="#findings">What we learned</a><a href="#next">Next steps</a><a href="#caveats">Caveats</a></nav>
+<div class="top">
+<div>
+<h1>v3 ties v2 on MIMIC-IV mortality, trails on drug ranking, and its INSPIRE gain did not hold on test</h1>
+<p>combined_train_v3 (one graph over MIMIC-IV, INSPIRE and HiRID, 5 tasks) finished on all three seeds. Seeds agree closely. On the one task we can compare directly with v2, MIMIC-IV mortality, v3 ties. Drug ranking is about 5 AP points below v2, and HiRID ICU length of stay has no skill.</p>
+<p class="sl small">Written 4 Dec 2026 from validation; updated 5 Dec 2026 with the one-time test evaluation (frozen selections).</p>
+<p style="border-left:4px solid var(--y);padding-left:12px"><b>Test update (5 Dec).</b> Same 27,444 MIMIC-IV test admissions as v2: the 3-seed v3 ensemble (best-overall checkpoint) scores 0.808 vs v2 0.802, a tie (+0.6, 95% CI −0.2 to +1.4). The pre-declared mortality checkpoint scores 0.783, worse than v2 (−1.9, CI −2.8 to −0.9). INSPIRE mortality fell from 0.89 on validation to <b>0.72 on test</b> (37 deaths, CI 0.61–0.82), no better than v2 zero-shot (0.70). The drug gap held on test (per-visit AP 0.575 vs 0.627 on shared classes).</p>
+<div class="kf">
+<div class="slab"><span>v3 composite score, 3 seeds</span><b>0.461 ± 0.001</b></div>
+<div><span class="sl small">MIMIC-IV mortality AUROC</span><b>0.788 vs 0.790</b><span class="sl small">v3 vs v2 (val)</span></div>
+<div><span class="sl small">INSPIRE mortality AUROC, test</span><b>0.72</b><span class="sl small">validation said 0.89; v2 zero-shot 0.70</span></div>
+<div><span class="sl small">Drug per-visit AP, MIMIC-IV</span><b>0.565 vs 0.617</b><span class="sl small">v3 vs v2 (val)</span></div>
+<div><span class="sl small">3-seed ensemble gain</span><b>+0.4 to +1.8</b><span class="sl small">AUROC points, val</span></div>
+</div>
+</div>
+<div id="compare">
+<h2>v3 minus v2, on what is actually comparable</h2>
+<p class="sl small">MIMIC-IV validation, 3-seed means, AUROC/AP points. Mortality uses the same label in both versions. Drug vocabularies differ slightly (v2 501 classes, v3 496 ATC-4).</p>
+<div class="bars" id="bars"></div>
+<div class="axis"><div></div><span><i>−6</i><i>0</i><i>+6</i></span><div></div></div>
+<p class="small sl" style="margin-top:14px">Not comparable, so not drawn: readmission (v3 counts 15 days after discharge; v2 used a different label), length of stay (v3 predicts at admission into 10 bins; v2 predicted at discharge), and INSPIRE, where v2 was only tested zero-shot on a different set of patients.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="results"><div class="wrap">
+<h2>v3 results per task (3 seeds, each task's own checkpoint)</h2>
+<p>Per the pre-declared protocol, each task is reported from its own <code>best_&lt;task&gt;</code> checkpoint. The single best-overall model was saved at epoch 5 to 6.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Task</th><th>Dataset</th><th class="n">Primary metric</th><th class="n">Mean ± SD</th><th>Other metrics (mean)</th><th class="n">Best epochs</th></tr></thead>
+<tbody id="tb"></tbody></table></div>
+<p class="small sl" style="margin-top:10px">HiRID baselines on the same inputs: majority class macro-F1 0.071, stratified random 0.110, class-balanced gradient boosting 0.103. Drug micro-F1 uses a threshold chosen on validation, so it is slightly optimistic.</p>
+</div></section>
+
+<section class="band" id="findings"><div class="wrap">
+<h2>What we learned</h2>
+<div class="top" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
+<div>
+<h3>Tasks peak at very different times, so one shared stopping point cannot serve them all</h3>
+<p class="sl small">Epoch of each task's best checkpoint, three seeds. The grey line is where training stopped.</p>
+<div class="fig" id="ep"><svg id="eps" role="img" aria-label="Best epoch per task for three seeds"></svg></div>
+</div>
+<div class="grid3" style="grid-template-columns:minmax(0,1fr)">
+<div class="card"><h3>The mortality checkpoint picks the wrong epoch</h3><p>The smoothed mortality score averages MIMIC-IV and INSPIRE. INSPIRE has only 39 validation deaths and peaks at epoch 1 to 5, then falls (0.85 to 0.71 by the last epoch). So <code>best_mort</code> is saved at epoch 1 to 3, where MIMIC-IV mortality is only <b>0.762</b>. The best-overall checkpoint gives <b>0.788</b>, and MIMIC-IV peaks at 0.796 around epoch 9 to 17.</p></div>
+<div class="card"><h3>Drug and LoS needed 40+ epochs</h3><p>Drug peaked at epochs 43 to 50 and LoS at 42 to 47, but readmission at 10 to 13 and mortality by epoch 5. INSPIRE mortality is overtrained: about 67 passes over its pool by epoch 23, against 20 for MIMIC-IV.</p></div>
+<div class="card"><h3>HiRID ICU LoS has no skill</h3><p>Macro-F1 0.087 is below stratified random guessing (0.110), and QWK is 0.04. At 24 h the model only sees age, sex and APACHE group. This is a task-definition limit, not a training failure.</p></div>
+<div class="card"><h3>Averaging the 3 seeds is a free gain</h3><p>On validation: MIMIC-IV mortality 0.788 to 0.796, INSPIRE mortality 0.888 to 0.906, readmission 0.714 to 0.718, drug AP +1.2 points.</p></div>
+</div>
+</div>
+<p style="margin-top:24px"><b>Carried over from v2:</b> the gains came from patient information (clinical features −3.35 AUROC when removed, labs −1.15, history −0.54), not from attention components (NPMI weights, day gaps and SapBERT made no difference). A no-graph MLP tied v2 (81.44 vs 81.47), with the graph helping only drug recommendation. Improvements should therefore come from information, task setup and selection before architecture.</p>
+</div></section>
+
+<section class="band alt" id="next"><div class="wrap">
+<h2>Next steps, ranked toward the best model</h2>
+<p>The plan to the best model: fix how mortality is selected, give each task its own stopping point (per-task fine-tuning from the shared encoder), drop the no-signal HiRID task, then ensemble the seeds. Steps 1 to 3 need no new training.</p>
+<h3 class="phase">Now: no new training, hours</h3>
+<ol class="steps" id="s1"></ol>
+<h3 class="phase">Next: training changes, about a day of GPU each (4 h pieces)</h3>
+<ol class="steps" id="s2" start="4"></ol>
+<h3 class="phase">Later: new baselines and a graph rebuild</h3>
+<ol class="steps" id="s3" start="8"></ol>
+</div></section>
+
+<section class="band" id="caveats"><div class="wrap">
+<h2>Caveats</h2>
+<ul style="max-width:75ch;padding-left:20px">
+<li>All v3 numbers are validation. v2 and v3 validation patients may not be the same split, so the mortality tie needs the head-to-head on the shared MIMIC-IV test patients (step 2) before it is claimed.</li>
+<li>The drug gap mixes three things: a different vocabulary (501 vs 496 classes), a different cohort, and joint training. It is a lead to investigate, not yet a regression.</li>
+<li>INSPIRE: the validation estimate (0.89, 39 deaths) did not hold on test (0.72, 37 deaths). Selecting on so few events picked lucky epochs; protocol v3 now selects mortality on MIMIC-IV only.</li>
+<li>Ensemble drug AP gain was measured on the first 4,000 validation visits; the other ensemble numbers use all validation visits.</li>
+<li>Any change to checkpoint selection must be written down before the test set is read (SELECTION_FROZEN.json).</li>
+</ul>
+<p class="small sl">Sources: results/combined_train_v3/p2_s61{2,3,4} (DONE.json, history.jsonl, val_epoch*.json, val_pred_*.npz); results/v2*/best.json; results_summary/README.md and batch2_report.txt; src/combined_train_v3/ANALYSIS_main_s612.md, METRICS_AND_SELECTION.md.</p>
+</div></section>
+
+<script>{
+const cmp=[["Mortality AUROC","single model",0.7878,0.7904],["Mortality AUROC","3-seed v3 ensemble",0.7959,0.7904],["Drug per-visit AUROC","best_drug checkpoint",0.9499,0.9598],["Drug per-visit AP","best_drug checkpoint",0.5653,0.6165]];
+document.getElementById('bars').innerHTML=cmp.map(([a,b,v3,v2])=>{const d=(v3-v2)*100,w=Math.min(Math.abs(d)/6*50,50),c=d>=0?'u':'d';
+return `<div class="row"><div class="lab">${a}<small>${b}: ${v3.toFixed(3)} vs ${v2.toFixed(3)}</small></div><div class="track"><div class="bar ${c}" style="${d>=0?'left:50%':'right:50%'};width:${w}%"></div></div><div class="val ${c}">${d>=0?'+':'−'}${Math.abs(d).toFixed(1)}</div></div>`}).join('');
+const rows=[["Mortality","MIMIC-IV","AUROC","0.762 ± 0.016","AUPRC 0.082. Best-overall model: 0.788","1, 3, 1"],
+["","INSPIRE","AUROC","0.894 ± 0.014","AUPRC 0.126 (39 deaths)","1, 3, 1"],
+["Readmission ≤15 d","MIMIC-IV","AUROC","0.714 ± 0.001","AUPRC 0.309 (prevalence 0.136)","10, 13, 13"],
+["LoS at admission","MIMIC-IV","macro-F1","0.182 ± 0.002","QWK 0.409, OvO AUROC 0.668, within-1-bin 0.516","45, 47, 42"],
+["","INSPIRE","macro-F1","0.243 ± 0.008","QWK 0.482, OvO AUROC 0.710, within-1-bin 0.537","45, 47, 42"],
+["ICU LoS at 24 h","HiRID","macro-F1","0.087 ± 0.002","QWK 0.038, OvO AUROC 0.541 (no skill)","21, 8, 1"],
+["Drug (496 ATC-4)","MIMIC-IV","micro-F1","0.531 ± 0.002","per-visit AUROC 0.950, AP 0.565, P@10 0.646","46, 50, 43"],
+["","INSPIRE","micro-F1","0.543 ± 0.001","per-visit AUROC 0.973, AP 0.642, P@10 0.533","46, 50, 43"],
+["Composite","all","selection score","0.461 ± 0.001","smoothed, best-overall model","5, 6, 5"]];
+document.getElementById('tb').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]}</td><td class="n"><b>${r[3]}</b></td><td>${r[4]}</td><td class="n">${r[5]}</td></tr>`).join('');
+const S=[[
+["Freeze selection, then run the test set once","Write SELECTION_FROZEN.json for the 3 seeds. Keep the pre-declared best_&lt;task&gt; checkpoints, and declare now, before any test read, a MIMIC-IV-selected mortality checkpoint as a named sensitivity analysis. evaluate_test.py is ready.","Gives the first reportable v3 numbers."],
+["Head-to-head with v2 on the same MIMIC-IV test patients","Mortality labels and test patients are identical, so run a paired bootstrap of v2 vs v3. This is the only fair v2/v3 number available today.","Settles whether the tie is real."],
+["Declare the 3-seed ensemble as the final model","Average the three seeds' predictions per task. Measured on validation: +0.4 to +1.8 AUROC points, no training.","Cheapest improvement we have."]],
+[["Fix mortality selection and INSPIRE overtraining","Select mortality on MIMIC-IV (INSPIRE monitored, not deciding), cap INSPIRE's share of the mortality batch (now 120 of 512, about 3× MIMIC-IV's passes), and add regularisation to the mortality head.","Target: keep MIMIC-IV ≥ 0.79 without INSPIRE collapsing after epoch 5."],
+["Per-task fine-tuning from the shared encoder","Tasks peak between epoch 1 and 50, so give each task its own stopping point. Configs already prepared: ft_drug_heads → ft_drug_full, ft_mimic4_*, ft_inspire_*. Compare with paired bootstrap on validation.","Best route to the best model per task."],
+["Investigate the drug gap vs v2","Check vocabulary (501 vs 496), drug cohort, and whether the v3 drug view drops history-drug information v2 used, before tuning. Then try positive weighting or an asymmetric multilabel loss.","5 AP points is the largest gap we have."],
+["Drop HiRID ICU LoS from training and the composite","It has no signal and adds noise to the selection score. ablation_no_hirid_targets.json is prepared; confirm the other tasks do not drop.","Cleaner selection, one less distraction."]],
+[["No-graph baselines on the v3 tasks","Gradient boosting and MLP on the same inputs. In v2 an MLP tied the graph model, so this is needed to claim the graph helps, and a stacked graph + boosting model may beat both.","Required for an honest paper claim."],
+["Better admission-time length of stay","An ordinal loss (cumulative-link or CORN) instead of plain cross-entropy, plus more admission-time information (triage vitals, if available for the cohort).","LoS macro-F1 is 0.18 to 0.24 today."],
+["Graph v4","24-hour windowed HiRID labs, vitals and drugs (HIRID_FEATURE_PROPOSAL.md), and fix the 3 malformed ATC codes. Then re-enable the HiRID task.","Only path to a useful HiRID task."],
+["Legacy reproduction run","configs/legacy_reproduction.json trains v2's readmission and LoS definitions on v3, so those tasks can be compared too.","Completes the v2 comparison."]]];
+['s1','s2','s3'].forEach((id,k)=>document.getElementById(id).innerHTML=S[k].map(([t,b,m])=>`<li><div><h3>${t}</h3><p style="margin:0">${b}</p><div class="meta">${m}</div></div></li>`).join(''));
+const T=[["Mortality",[1,3,1]],["Composite",[5,6,5]],["Readmission",[10,13,13]],["ICU LoS (HiRID)",[21,8,1]],["LoS admission",[45,47,42]],["Drug",[46,50,43]]],stops=[54,58,51];
+const s=document.getElementById('eps');
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight,L=W<520?96:128,R=14,top=8,bot=30,rh=(H-top-bot)/T.length,x=e=>L+(W-L-R)*e/60;
+const cs=getComputedStyle(document.body),ink=cs.color;let g='';
+[0,10,20,30,40,50,60].forEach(e=>{if(W<520&&e%20)return;g+=`<line x1="${x(e)}" x2="${x(e)}" y1="${top}" y2="${H-bot}" stroke="currentColor" stroke-opacity=".12"/><text x="${x(e)}" y="${H-10}" font-size="13" text-anchor="middle" fill="currentColor" fill-opacity=".7">${e}</text>`});
+g+=`<rect x="${x(51)}" y="${top}" width="${x(58)-x(51)}" height="${H-top-bot}" fill="currentColor" fill-opacity=".08"/>`;
+T.forEach(([n,es],i)=>{const y=top+rh*i+rh/2;g+=`<text x="${L-10}" y="${y+5}" font-size="13" text-anchor="end" fill="currentColor">${W<520?n.replace(' (HiRID)',''):n}</text><line x1="${x(Math.min(...es))}" x2="${x(Math.max(...es))}" y1="${y}" y2="${y}" stroke="#ffd84a" stroke-width="8" stroke-linecap="round"/>`;
+es.forEach(e=>g+=`<circle cx="${x(e)}" cy="${y}" r="5" fill="${ink}"/>`)});
+g+=`<text x="${x(54.5)}" y="${top+12}" font-size="13" text-anchor="middle" fill="currentColor" fill-opacity=".7">${W<520?'stop':'stopped'}</text>`;
+s.innerHTML=g;s.style.color=ink};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}</script>
+</body>
+</html>

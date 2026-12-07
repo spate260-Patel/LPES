@@ -1,0 +1,56 @@
+{
+ "run_name": "legacy_repro_s612",
+ "graph": "~/lpes/mightehr/processed/combined_graph_v3",
+ "tasks": [
+  "mort",
+  "readm",
+  "readm_unplanned",
+  "los",
+  "drug"
+ ],
+ "main_tasks": [
+  "mort",
+  "readm",
+  "los",
+  "drug"
+ ],
+ "task_weights": {
+  "mort": 1.0,
+  "readm": 1.0,
+  "readm_unplanned": 1.0,
+  "los": 1.0,
+  "drug": 1.0
+ },
+ "batch_sizes": {
+  "mort": 512,
+  "readm": 512,
+  "readm_unplanned": 512,
+  "los": 512,
+  "drug": 512
+ },
+ "eval_batch_size": 1024,
+ "steps_per_epoch": 500,
+ "max_epochs": 60,
+ "patience": 10,
+ "lr": 0.0005,
+ "weight_decay": 1e-05,
+ "warmup_steps": 500,
+ "min_lr_frac": 0.1,
+ "grad_clip": 1.0,
+ "accum_steps": 1,
+ "d": 128,
+ "heads": 8,
+ "layers": 2,
+ "dropout": 0.3,
+ "fanout": 10,
+ "max_hist": 50,
+ "pos_weight_cap": 10.0,
+ "class_weight_cap": 5.0,
+ "drug_filter": "valid_who_atc4",
+ "seed": 612,
+ "amp": false,
+ "exclude_train_datasets": {},
+ "init_checkpoint": null,
+ "freeze_encoder": false,
+ "encoder_lr_mult": 1.0
+}

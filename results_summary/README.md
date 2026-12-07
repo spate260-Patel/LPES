@@ -75,3 +75,11 @@ GCN / GraphSAGE / GAT / R-GCN under the leak-free protocol; an event-level graph
 
 See [external/README.md](external/README.md): dataset comparison, mapping coverage, v2 vs MLP vs HGB on
 unseen hospitals, and findings.
+
+## Joint training on MIMIC-IV + INSPIRE + HiRID (combined_train_v3)
+
+One graph over four datasets and one model trained jointly on five tasks; 3 seeds, test evaluated once with frozen
+selections. On the same 27,444 MIMIC-IV test admissions, v3 ties v2 on mortality (0.808 vs 0.802, +0.6 [−0.2, +1.4]) with the
+best-overall checkpoint, drug ranking is below v2 (per-visit AP 0.575 vs 0.627), INSPIRE mortality is 0.72 on test, and HiRID
+ICU LoS at 24 h has no skill. Protocol v3 (mortality selected on MIMIC-IV) is running.
+Details: [combined_v3/README.md](combined_v3/README.md).

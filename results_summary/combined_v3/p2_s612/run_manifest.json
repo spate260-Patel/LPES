@@ -1,0 +1,238 @@
+{
+ "config": {
+  "run_name": "p2_s612",
+  "graph": "~/lpes/mightehr/processed/combined_graph_v3",
+  "tasks": [
+   "mort",
+   "readm15_disch",
+   "los_admit",
+   "icu_los_24h",
+   "drug"
+  ],
+  "main_tasks": [
+   "mort",
+   "readm15_disch",
+   "los_admit",
+   "icu_los_24h",
+   "drug"
+  ],
+  "task_weights": {
+   "mort": 1.0,
+   "readm15_disch": 1.0,
+   "los_admit": 1.0,
+   "icu_los_24h": 1.0,
+   "drug": 1.0
+  },
+  "batch_sizes": {
+   "mort": 512,
+   "readm15_disch": 512,
+   "los_admit": 512,
+   "icu_los_24h": 256,
+   "drug": 512
+  },
+  "eval_batch_size": 1024,
+  "steps_per_epoch": 500,
+  "max_epochs": 60,
+  "patience": 10,
+  "lr": 0.0005,
+  "weight_decay": 1e-05,
+  "warmup_steps": 500,
+  "min_lr_frac": 0.1,
+  "grad_clip": 1.0,
+  "accum_steps": 1,
+  "d": 128,
+  "heads": 8,
+  "layers": 2,
+  "dropout": 0.3,
+  "fanout": 10,
+  "max_hist": 50,
+  "pos_weight_cap": 10.0,
+  "class_weight_cap": 5.0,
+  "drug_filter": "valid_who_atc4",
+  "seed": 612,
+  "amp": false,
+  "exclude_train_datasets": {},
+  "init_checkpoint": null,
+  "freeze_encoder": false,
+  "encoder_lr_mult": 1.0,
+  "selection": {
+   "policy": "smoothed_per_task",
+   "window": 3,
+   "min_delta": {
+    "mort": 0.0153,
+    "readm15_disch": 0.0012,
+    "los_admit": 0.0011,
+    "icu_los_24h": 0.0032,
+    "drug": 0.0008
+   },
+   "task_patience": 8,
+   "derivation": "min_delta = 1 x paired-difference bootstrap SE per task from main_s612 validation (noise only, not scores)"
+  }
+ },
+ "provenance": {
+  "graph_dir": "/home/spate260/lpes/mightehr/processed/combined_graph_v3",
+  "validated": "44/44",
+  "validation_code": {
+   "build_graph_v3.py": "3b7a4ef1618b4b02",
+   "concept_embed_v3.py": "694d2ab6ced36c6e",
+   "config.py": "e73d6e23873a5709",
+   "env.sh": "b02d16cb2ac1f7fc",
+   "extract_sources.py": "ade618ec1fbddd34",
+   "graph_loader.py": "f18fcb7b7e8250be",
+   "hirid_brands_v3.py": "5fc993b507e43b6b",
+   "run_stage1_extract.sh": "09e2df49a6d22954",
+   "run_stage2_build.sh": "c5f299afb74ccd4d",
+   "run_stage3_embed.sh": "73b8f3214a546801",
+   "run_stage4_validate.sh": "6ffb11360d7a4844",
+   "submit_all.sh": "534b3c27712aff75",
+   "validate_v3.py": "12f9fe9daec69011"
+  },
+  "graph_git_commit": "c02d8ec51e47cda5137e0fe4587181b98092d5c7",
+  "files_sha256": {
+   "graph.bin": "81713cafed9413fa968961ccd7074681d70e434d16748be50d0acf8eac319adc",
+   "visits.parquet": "50833e200889affc96d0fb9c1ebba437ba5bd12db744578a43563732821689c8",
+   "labels.parquet": "a5b4316fa516a6eb18f7a74543cebc6a197eb94c63426e81cada9c153ffdc483",
+   "features.pt": "4a3c69d48835c7f3507e002cc03833c83448cdb8dc21ca3fe1482f8578295850",
+   "concept_feats.pt": "9949645515777aef5a768930d48a513d73716e04281508cc5b61f678454e371a",
+   "drug_labels.parquet": "b1326130371fb8645a6624f3f69996a28be8ee002dea3b414cd4dac7fa2b7afa",
+   "drug_vocab.json": "caf38ace5a9dddde405846680cb5a3b1044217d95124c9d75404664a8834df5e",
+   "task_views.json": "86c2f3c44351607e798e54e4ce302c493a84a7bc9af2d306f06c243cf7c23d4c",
+   "relations.json": "ecd423cdcab1711cfb41174f31fe018ae31e093f7165f7fb0f3fc66ce4c75d92",
+   "preprocessing.json": "f724468747703c7c202beda83bf849b16e6aa520e0b720de540288be1278215b"
+  }
+ },
+ "environment": {
+  "host": "sg009",
+  "python": "3.10.22",
+  "torch": "2.4.0+cu124",
+  "dgl": "2.4.0+cu124",
+  "cuda": "12.4",
+  "slurm_job": "2685263",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "git_commit": "c02d8ec51e47cda5137e0fe4587181b98092d5c7",
+  "train_code_sha256_16": {
+   "data.py": "d8755aeb3cd4f044",
+   "env.sh": "e10886503a46adef",
+   "evaluate_test.py": "16aeb774d6794a6f",
+   "metrics.py": "b2dc29134483647a",
+   "model.py": "bffa57d4b1ab1f52",
+   "pilot.py": "cd9df16081dd715c",
+   "policy.py": "1cd3a5c764389a67",
+   "run_full.sh": "a5dbcc9453fcff71",
+   "run_pilot.sh": "bf8e9f5014f7355f",
+   "submit.sh": "04d5f4d020bf768c",
+   "tasks.py": "926a0edf06387d53",
+   "train.py": "173cff82f0845492",
+   "trainer.py": "26bc11adfd8cf9cf"
+  }
+ },
+ "cohort": {
+  "mort": {
+   "mimic4": {
+    "train": 220483,
+    "val": 27630,
+    "train_prevalence": 0.02284529873051437
+   },
+   "inspire": {
+    "train": 20533,
+    "val": 2592,
+    "train_prevalence": 0.012565139044465008
+   }
+  },
+  "readm15_disch": {
+   "mimic4": {
+    "train": 307812,
+    "val": 38702,
+    "train_prevalence": 0.13812651878419294
+   }
+  },
+  "los_admit": {
+   "mimic4": {
+    "train": 370317,
+    "val": 46339
+   },
+   "inspire": {
+    "train": 94720,
+    "val": 11879
+   },
+   "train_class_counts": {
+    "0": 47693,
+    "1": 71551,
+    "2": 74899,
+    "3": 55908,
+    "4": 45065,
+    "5": 32793,
+    "6": 25355,
+    "7": 20603,
+    "8": 58761,
+    "9": 32409
+   }
+  },
+  "icu_los_24h": {
+   "hirid": {
+    "train": 13395,
+    "val": 1659
+   },
+   "train_class_counts": {
+    "1": 6077,
+    "2": 2361,
+    "3": 1327,
+    "4": 809,
+    "5": 567,
+    "6": 381,
+    "7": 302,
+    "8": 1053,
+    "9": 518
+   }
+  },
+  "drug": {
+   "mimic4": {
+    "train": 282497,
+    "val": 35254
+   },
+   "inspire": {
+    "train": 35223,
+    "val": 4429
+   }
+  }
+ },
+ "groups": [
+  [
+   "mort",
+   "readm15_disch",
+   "drug"
+  ],
+  [
+   "los_admit"
+  ],
+  [
+   "icu_los_24h"
+  ]
+ ],
+ "dataset_alloc": {
+  "mort": {
+   "mimic4": 392,
+   "inspire": 120
+  },
+  "readm15_disch": {
+   "mimic4": 512
+  },
+  "los_admit": {
+   "mimic4": 340,
+   "inspire": 172
+  },
+  "icu_los_24h": {
+   "hirid": 256
+  },
+  "drug": {
+   "mimic4": 378,
+   "inspire": 134
+  }
+ },
+ "drug_vocab_dropped": [
+  "05DB0",
+  "B05D",
+  "D0586"
+ ],
+ "test_labels_blanked": 70402
+}

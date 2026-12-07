@@ -1,0 +1,44 @@
+{
+ "run": "p2_s612",
+ "frozen_at": "2026-12-04 (before any test-set read for combined_train_v3)",
+ "checkpoints": [
+  "best_overall",
+  "best_mort",
+  "best_readm15_disch",
+  "best_los_admit",
+  "best_icu_los_24h",
+  "best_drug"
+ ],
+ "checkpoint_epochs": {
+  "best_overall": 5,
+  "best_mort": 1,
+  "best_readm15_disch": 10,
+  "best_los_admit": 45,
+  "best_icu_los_24h": 21,
+  "best_drug": 46
+ },
+ "checkpoint_sha256": {
+  "best_overall": "3d57dcbec38497124da5da21ca53954d7aa473c0d3ea7e7886813356ec065154",
+  "best_mort": "c3b12aae559dd2503db27b5d56cdc9186aec6cb5eca817695b07fa8a14fb1038",
+  "best_readm15_disch": "6455050c4f205ad4ec3617c00538060b5953dd439847fd23914b586ef4107c8e",
+  "best_los_admit": "e9eb0c86ed54a9e7e37a13cb4986fabc14c1c70c12f80fdf60965f44c1ab4047",
+  "best_icu_los_24h": "229db894b3c1224234973f269cc660d32596c73dc0efe3996e0dbcc5fc83456d",
+  "best_drug": "a61ecf01439466e7e3f71094f232f27abc49e52d1991d7c262ba20e9d79805f9"
+ },
+ "config": "see run_manifest.json",
+ "primary_reporting": {
+  "mort": "best_mort",
+  "readm15_disch": "best_readm15_disch",
+  "los_admit": "best_los_admit",
+  "icu_los_24h": "best_icu_los_24h",
+  "drug": "best_drug",
+  "single_model_summary": "best_overall"
+ },
+ "declared_sensitivity": {
+  "mort": "best_overall. Declared before the test read: best_mort was saved at epochs 1-3 because the smoothed task mean is dominated by INSPIRE (39 validation deaths); at that checkpoint validation MIMIC-IV AUROC is 0.762 vs 0.788 for best_overall. Both are reported; best_mort stays the pre-declared primary."
+ },
+ "declared_ensemble": "Final-model variant: mean of the 3 seeds' (p2_s612/613/614) predicted probabilities, per task from the same checkpoint name as primary_reporting (and best_overall). Binary and drug thresholds for the ensemble are selected on the validation ensemble predictions (val_pred_*.npz), never on test.",
+ "declared_v2_comparison": "MIMIC-IV mortality (identical y_mort label) on the test admissions shared by v2 (results/v2*/pred_test_all.npz) and v3 (mort/mimic4 test targets), matched by hadm_id: v3 ensemble (best_mort and best_overall) vs v2 3-seed mean probability, plus per-seed pairs; paired patient-level bootstrap, 1000 replicates. Also on the v2 core test subset (core_mr). Drug on shared visits and shared ATC-4 classes is reported as exploratory only.",
+ "thresholds": "single checkpoints: validation thresholds stored in the checkpoint, never re-selected on test",
+ "rule": "Test results must not be used to choose any later configuration or checkpoint."
+}

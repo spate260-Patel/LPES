@@ -1,0 +1,788 @@
+{
+ "config": {
+  "run_name": "p2_s612",
+  "graph": "~/lpes/mightehr/processed/combined_graph_v3",
+  "tasks": [
+   "mort",
+   "readm15_disch",
+   "los_admit",
+   "icu_los_24h",
+   "drug"
+  ],
+  "main_tasks": [
+   "mort",
+   "readm15_disch",
+   "los_admit",
+   "icu_los_24h",
+   "drug"
+  ],
+  "task_weights": {
+   "mort": 1.0,
+   "readm15_disch": 1.0,
+   "los_admit": 1.0,
+   "icu_los_24h": 1.0,
+   "drug": 1.0
+  },
+  "batch_sizes": {
+   "mort": 512,
+   "readm15_disch": 512,
+   "los_admit": 512,
+   "icu_los_24h": 256,
+   "drug": 512
+  },
+  "eval_batch_size": 1024,
+  "steps_per_epoch": 500,
+  "max_epochs": 60,
+  "patience": 10,
+  "lr": 0.0005,
+  "weight_decay": 1e-05,
+  "warmup_steps": 500,
+  "min_lr_frac": 0.1,
+  "grad_clip": 1.0,
+  "accum_steps": 1,
+  "d": 128,
+  "heads": 8,
+  "layers": 2,
+  "dropout": 0.3,
+  "fanout": 10,
+  "max_hist": 50,
+  "pos_weight_cap": 10.0,
+  "class_weight_cap": 5.0,
+  "drug_filter": "valid_who_atc4",
+  "seed": 612,
+  "amp": false,
+  "exclude_train_datasets": {},
+  "init_checkpoint": null,
+  "freeze_encoder": false,
+  "encoder_lr_mult": 1.0,
+  "selection": {
+   "policy": "smoothed_per_task",
+   "window": 3,
+   "min_delta": {
+    "mort": 0.0153,
+    "readm15_disch": 0.0012,
+    "los_admit": 0.0011,
+    "icu_los_24h": 0.0032,
+    "drug": 0.0008
+   },
+   "task_patience": 8,
+   "derivation": "min_delta = 1 x paired-difference bootstrap SE per task from main_s612 validation (noise only, not scores)"
+  }
+ },
+ "gates": {
+  "graph VALIDATED, report matches, graph code unchanged": {
+   "pass": true,
+   "detail": {
+    "validated": "44/44"
+   }
+  },
+  "selection policy: deterministic self-test (smoothing, per-task improvement, undefined metrics, stop rule, resume) and config keys": {
+   "pass": true,
+   "detail": {
+    "improved": [
+     [
+      "a",
+      "b"
+     ],
+     [
+      "a"
+     ],
+     [
+      "a"
+     ],
+     [],
+     [],
+     []
+    ],
+    "stop": [
+     false,
+     false,
+     false,
+     false,
+     true,
+     true
+    ],
+    "selection": {
+     "policy": "smoothed_per_task",
+     "window": 3,
+     "min_delta": {
+      "mort": 0.0153,
+      "readm15_disch": 0.0012,
+      "los_admit": 0.0011,
+      "icu_los_24h": 0.0032,
+      "drug": 0.0008
+     },
+     "task_patience": 8,
+     "derivation": "min_delta = 1 x paired-difference bootstrap SE per task from main_s612 validation (noise only, not scores)"
+    }
+   }
+  },
+  "head widths = label vocab sizes; drug classes sorted ATC-4, width != drug-node count": {
+   "pass": true,
+   "detail": {
+    "widths": {
+     "mort": 1,
+     "readm15_disch": 1,
+     "los_admit": 10,
+     "icu_los_24h": 10,
+     "drug": 496
+    },
+    "drug_vocab_dropped": [
+     "05DB0",
+     "B05D",
+     "D0586"
+    ],
+    "drug_nodes": 2830
+   }
+  },
+  "every task's batcher uses its own validated view (cutoff, hidden relations, masks)": {
+   "pass": true,
+   "detail": {
+    "mort": {
+     "cutoff": {
+      "base": "t_disch",
+      "offset_days": 0
+     },
+     "hidden": 2,
+     "masked_cols": 0
+    },
+    "readm15_disch": {
+     "cutoff": {
+      "base": "t_disch",
+      "offset_days": 0
+     },
+     "hidden": 2,
+     "masked_cols": 0
+    },
+    "los_admit": {
+     "cutoff": {
+      "base": "t_admit",
+      "offset_days": 0
+     },
+     "hidden": 15,
+     "masked_cols": 165
+    },
+    "icu_los_24h": {
+     "cutoff": {
+      "base": "t_admit",
+      "offset_days": 1.0
+     },
+     "hidden": 13,
+     "masked_cols": 165
+    },
+    "drug": {
+     "cutoff": {
+      "base": "t_disch",
+      "offset_days": 0
+     },
+     "hidden": 2,
+     "masked_cols": 0
+    }
+   }
+  },
+  "MIMIC-III contributes no training/selection targets; test labels blanked": {
+   "pass": true,
+   "detail": {
+    "test_rows_blanked": 70402,
+    "train_datasets": {
+     "mort": [
+      "mimic4",
+      "inspire"
+     ],
+     "readm15_disch": [
+      "mimic4"
+     ],
+     "los_admit": [
+      "mimic4",
+      "inspire"
+     ],
+     "icu_los_24h": [
+      "hirid"
+     ],
+     "drug": [
+      "mimic4",
+      "inspire"
+     ]
+    }
+   }
+  },
+  "gradient probe: every task has finite nonzero encoder + own-head gradients, no other head touched": {
+   "pass": true,
+   "detail": {
+    "mort": {
+     "loss": 0.7833436131477356,
+     "enc_grad_norm": 3.200227737426758,
+     "head_grad_norm": 1.9359662532806396,
+     "other_heads_with_grad": [],
+     "targets": 512
+    },
+    "readm15_disch": {
+     "loss": 1.1894431114196777,
+     "enc_grad_norm": 2.4690914154052734,
+     "head_grad_norm": 1.3897842168807983,
+     "other_heads_with_grad": [],
+     "targets": 508
+    },
+    "drug": {
+     "loss": 0.7407163381576538,
+     "enc_grad_norm": 0.18990792334079742,
+     "head_grad_norm": 0.12236042320728302,
+     "other_heads_with_grad": [],
+     "targets": 502
+    },
+    "los_admit": {
+     "loss": 2.398627281188965,
+     "enc_grad_norm": 0.7761071920394897,
+     "head_grad_norm": 0.8383353352546692,
+     "other_heads_with_grad": [],
+     "targets": 512
+    },
+    "icu_los_24h": {
+     "loss": 2.2964115142822266,
+     "enc_grad_norm": 2.5905559062957764,
+     "head_grad_norm": 1.5268112421035767,
+     "other_heads_with_grad": [],
+     "targets": 253
+    }
+   }
+  },
+  "view protections active in the GPU trainer; batches patient-disjoint, train-split, eligible; duplicate-patient batch rejected": {
+   "pass": true,
+   "detail": {
+    "errors": []
+   }
+  },
+  "finite losses and gradient norms over all pilot steps": {
+   "pass": true,
+   "detail": {
+    "first": {
+     "mort": 0.7347815036773682,
+     "readm15_disch": 1.2414716482162476,
+     "drug": 0.7409445643424988,
+     "los_admit": 2.4101991653442383,
+     "icu_los_24h": 2.3308498859405518
+    },
+    "last": {
+     "mort": 0.4675619900226593,
+     "readm15_disch": 1.2108145952224731,
+     "drug": 0.7249770164489746,
+     "los_admit": 2.388841152191162,
+     "icu_los_24h": 2.110680103302002
+    },
+    "grad_norm_range": [
+     2.5985429286956787,
+     6.328623294830322
+    ]
+   }
+  },
+  "every active task x dataset received optimisation targets; excluded datasets none": {
+   "pass": true,
+   "detail": {
+    "mort/mimic4": 15680,
+    "mort/inspire": 4800,
+    "readm15_disch/mimic4": 20339,
+    "drug/mimic4": 14772,
+    "drug/inspire": 5313,
+    "los_admit/mimic4": 13600,
+    "los_admit/inspire": 6880,
+    "icu_los_24h/hirid": 10117
+   }
+  },
+  "save/load resume restores model, optimiser, scheduler, sampler/RNG and training position; next 5 batches identical": {
+   "pass": true,
+   "detail": {
+    "params": true,
+    "optimizer": true,
+    "optimizer_devices_ok(step on CPU, moments on GPU)": true,
+    "scheduler": true,
+    "sampler_and_step": true,
+    "next_batches": true
+   }
+  },
+  "validation planning covers every target exactly once, patient-disjoint (full validation sets)": {
+   "pass": true,
+   "detail": {
+    "mort/mimic4": {
+     "targets": 27630,
+     "covered_once": true,
+     "patient_disjoint": true
+    },
+    "mort/inspire": {
+     "targets": 2592,
+     "covered_once": true,
+     "patient_disjoint": true
+    },
+    "readm15_disch/mimic4": {
+     "targets": 38702,
+     "covered_once": true,
+     "patient_disjoint": true
+    },
+    "los_admit/mimic4": {
+     "targets": 46339,
+     "covered_once": true,
+     "patient_disjoint": true
+    },
+    "los_admit/inspire": {
+     "targets": 11879,
+     "covered_once": true,
+     "patient_disjoint": true
+    },
+    "icu_los_24h/hirid": {
+     "targets": 1659,
+     "covered_once": true,
+     "patient_disjoint": true
+    },
+    "drug/mimic4": {
+     "targets": 35254,
+     "covered_once": true,
+     "patient_disjoint": true
+    },
+    "drug/inspire": {
+     "targets": 4429,
+     "covered_once": true,
+     "patient_disjoint": true
+    }
+   }
+  },
+  "all task x dataset metric paths execute; primary metrics defined; selection score computed": {
+   "pass": true,
+   "detail": {
+    "score": 0.2780052919222169,
+    "components": {
+     "mort/mimic4": 0.5803627891496089,
+     "mort/inspire": 0.6891069694137482,
+     "mort": 0.6347348792816785,
+     "readm15_disch/mimic4": 0.5655792350273776,
+     "readm15_disch": 0.5655792350273776,
+     "los_admit/mimic4": 0.07294707453891876,
+     "los_admit/inspire": 0.04144136581130482,
+     "los_admit": 0.05719422017511179,
+     "icu_los_24h/hirid": 0.07128367906968441,
+     "icu_los_24h": 0.07128367906968441,
+     "drug/mimic4": 0.0784667547244381,
+     "drug/inspire": 0.044002137390026015,
+     "drug": 0.061234446057232064
+    },
+    "undefined": {}
+   }
+  },
+  "overfit check: on a fixed small training batch every task's loss falls to <= 95% of the best constant-predictor loss": {
+   "pass": true,
+   "detail": {
+    "first": {
+     "mort": 0.7527502775192261,
+     "readm15_disch": 1.184013843536377,
+     "drug": 0.7367619872093201,
+     "los_admit": 2.3821537494659424,
+     "icu_los_24h": 2.2082788944244385
+    },
+    "last": {
+     "mort": 0.0008697429439052939,
+     "readm15_disch": 0.0009852139046415687,
+     "drug": 0.0932324230670929,
+     "los_admit": 0.8540428280830383,
+     "icu_los_24h": 1.5305356979370117
+    },
+    "constant_predictor": {
+     "mort": 0.5287123113122131,
+     "readm15_disch": 1.0895491329833618,
+     "drug": 0.10212474101707521,
+     "los_admit": 2.2848266785155684,
+     "icu_los_24h": 2.0685494920829828
+    },
+    "last_over_constant": {
+     "mort": 0.0016450211680274205,
+     "readm15_disch": 0.0009042399969094497,
+     "drug": 0.9129268984046136,
+     "los_admit": 0.37378889003427707,
+     "icu_los_24h": 0.7399077004417219
+    },
+    "pass_by_task": {
+     "mort": true,
+     "readm15_disch": true,
+     "drug": true,
+     "los_admit": true,
+     "icu_los_24h": true
+    },
+    "fallback_single_class": [],
+    "ratio_to_start": {
+     "mort": 0.0011554202899421446,
+     "readm15_disch": 0.0008320966093597026,
+     "drug": 0.12654347629990417,
+     "los_admit": 0.35851708911505276,
+     "icu_los_24h": 0.693089854638097
+    },
+    "steps": 150
+   }
+  }
+ },
+ "measurements": {
+  "init_sec": 6.44653582572937,
+  "step_sec_median": 0.7551900148391724,
+  "step_sec_max": 1.2094857692718506,
+  "peak_gpu_gb_train": 3.760777473449707,
+  "batch_sizes": {
+   "mort": 512,
+   "readm15_disch": 512,
+   "los_admit": 512,
+   "icu_los_24h": 256,
+   "drug": 512
+  },
+  "dropped_conflicts": 563,
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "eval_sec_capped": 6.471223592758179,
+  "eval_cap": 2048,
+  "peak_gpu_gb_eval": 3.036520004272461
+ },
+ "device": "cuda",
+ "override": {},
+ "environment": {
+  "host": "sg024",
+  "python": "3.10.22",
+  "torch": "2.4.0+cu124",
+  "dgl": "2.4.0+cu124",
+  "cuda": "12.4",
+  "slurm_job": "2685261",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "git_commit": "c02d8ec51e47cda5137e0fe4587181b98092d5c7",
+  "train_code_sha256_16": {
+   "data.py": "d8755aeb3cd4f044",
+   "env.sh": "e10886503a46adef",
+   "evaluate_test.py": "16aeb774d6794a6f",
+   "metrics.py": "b2dc29134483647a",
+   "model.py": "bffa57d4b1ab1f52",
+   "pilot.py": "cd9df16081dd715c",
+   "policy.py": "1cd3a5c764389a67",
+   "run_full.sh": "a5dbcc9453fcff71",
+   "run_pilot.sh": "bf8e9f5014f7355f",
+   "submit.sh": "04d5f4d020bf768c",
+   "tasks.py": "926a0edf06387d53",
+   "train.py": "173cff82f0845492",
+   "trainer.py": "26bc11adfd8cf9cf"
+  }
+ },
+ "provenance": {
+  "graph_dir": "/home/spate260/lpes/mightehr/processed/combined_graph_v3",
+  "validated": "44/44",
+  "validation_code": {
+   "build_graph_v3.py": "3b7a4ef1618b4b02",
+   "concept_embed_v3.py": "694d2ab6ced36c6e",
+   "config.py": "e73d6e23873a5709",
+   "env.sh": "b02d16cb2ac1f7fc",
+   "extract_sources.py": "ade618ec1fbddd34",
+   "graph_loader.py": "f18fcb7b7e8250be",
+   "hirid_brands_v3.py": "5fc993b507e43b6b",
+   "run_stage1_extract.sh": "09e2df49a6d22954",
+   "run_stage2_build.sh": "c5f299afb74ccd4d",
+   "run_stage3_embed.sh": "73b8f3214a546801",
+   "run_stage4_validate.sh": "6ffb11360d7a4844",
+   "submit_all.sh": "534b3c27712aff75",
+   "validate_v3.py": "12f9fe9daec69011"
+  },
+  "graph_git_commit": "c02d8ec51e47cda5137e0fe4587181b98092d5c7",
+  "files_sha256": {
+   "graph.bin": "81713cafed9413fa968961ccd7074681d70e434d16748be50d0acf8eac319adc",
+   "visits.parquet": "50833e200889affc96d0fb9c1ebba437ba5bd12db744578a43563732821689c8",
+   "labels.parquet": "a5b4316fa516a6eb18f7a74543cebc6a197eb94c63426e81cada9c153ffdc483",
+   "features.pt": "4a3c69d48835c7f3507e002cc03833c83448cdb8dc21ca3fe1482f8578295850",
+   "concept_feats.pt": "9949645515777aef5a768930d48a513d73716e04281508cc5b61f678454e371a",
+   "drug_labels.parquet": "b1326130371fb8645a6624f3f69996a28be8ee002dea3b414cd4dac7fa2b7afa",
+   "drug_vocab.json": "caf38ace5a9dddde405846680cb5a3b1044217d95124c9d75404664a8834df5e",
+   "task_views.json": "86c2f3c44351607e798e54e4ce302c493a84a7bc9af2d306f06c243cf7c23d4c",
+   "relations.json": "ecd423cdcab1711cfb41174f31fe018ae31e093f7165f7fb0f3fc66ce4c75d92",
+   "preprocessing.json": "f724468747703c7c202beda83bf849b16e6aa520e0b720de540288be1278215b"
+  }
+ },
+ "cohort": {
+  "mort": {
+   "mimic4": {
+    "train": 220483,
+    "val": 27630,
+    "train_prevalence": 0.02284529873051437
+   },
+   "inspire": {
+    "train": 20533,
+    "val": 2592,
+    "train_prevalence": 0.012565139044465008
+   }
+  },
+  "readm15_disch": {
+   "mimic4": {
+    "train": 307812,
+    "val": 38702,
+    "train_prevalence": 0.13812651878419294
+   }
+  },
+  "los_admit": {
+   "mimic4": {
+    "train": 370317,
+    "val": 46339
+   },
+   "inspire": {
+    "train": 94720,
+    "val": 11879
+   },
+   "train_class_counts": {
+    "0": 47693,
+    "1": 71551,
+    "2": 74899,
+    "3": 55908,
+    "4": 45065,
+    "5": 32793,
+    "6": 25355,
+    "7": 20603,
+    "8": 58761,
+    "9": 32409
+   }
+  },
+  "icu_los_24h": {
+   "hirid": {
+    "train": 13395,
+    "val": 1659
+   },
+   "train_class_counts": {
+    "1": 6077,
+    "2": 2361,
+    "3": 1327,
+    "4": 809,
+    "5": 567,
+    "6": 381,
+    "7": 302,
+    "8": 1053,
+    "9": 518
+   }
+  },
+  "drug": {
+   "mimic4": {
+    "train": 282497,
+    "val": 35254
+   },
+   "inspire": {
+    "train": 35223,
+    "val": 4429
+   }
+  }
+ },
+ "groups": [
+  [
+   "mort",
+   "readm15_disch",
+   "drug"
+  ],
+  [
+   "los_admit"
+  ],
+  [
+   "icu_los_24h"
+  ]
+ ],
+ "alloc": {
+  "mort": {
+   "mimic4": 392,
+   "inspire": 120
+  },
+  "readm15_disch": {
+   "mimic4": 512
+  },
+  "los_admit": {
+   "mimic4": 340,
+   "inspire": 172
+  },
+  "icu_los_24h": {
+   "hirid": 256
+  },
+  "drug": {
+   "mimic4": 378,
+   "inspire": 134
+  }
+ },
+ "val_metrics_capped": {
+  "mort": {
+   "mimic4": {
+    "n": 2048,
+    "prevalence": 0.02197265625,
+    "auroc": 0.5803627891496089,
+    "auprc": 0.03402320058084489,
+    "threshold": 0.26,
+    "f1@thr": 0.08333333333333333,
+    "sensitivity@thr": 0.17777777777777778,
+    "specificity@thr": 0.9306040938592112,
+    "ppv@thr": 0.05442176870748299
+   },
+   "inspire": {
+    "n": 2048,
+    "prevalence": 0.01318359375,
+    "auroc": 0.6891069694137482,
+    "auprc": 0.023460161761572014,
+    "threshold": 0.21,
+    "f1@thr": 0.0547945205479452,
+    "sensitivity@thr": 0.14814814814814814,
+    "specificity@thr": 0.9430974764967838,
+    "ppv@thr": 0.03361344537815126
+   }
+  },
+  "readm15_disch": {
+   "mimic4": {
+    "n": 2048,
+    "prevalence": 0.13818359375,
+    "auroc": 0.5655792350273776,
+    "auprc": 0.1609292032678779,
+    "threshold": 0.46,
+    "f1@thr": 0.26026336173508907,
+    "sensitivity@thr": 0.5936395759717314,
+    "specificity@thr": 0.5240793201133145,
+    "ppv@thr": 0.16666666666666666
+   }
+  },
+  "los_admit": {
+   "mimic4": {
+    "n": 2048,
+    "accuracy": 0.0908203125,
+    "macro_f1": 0.07294707453891876,
+    "weighted_f1": 0.0816665284965951,
+    "mae_bins": 3.52490234375,
+    "within1_acc": 0.27099609375,
+    "qwk": -0.047827116764578514,
+    "classes_present": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "class_counts": {
+     "0": 209,
+     "1": 398,
+     "2": 340,
+     "3": 261,
+     "4": 187,
+     "5": 133,
+     "6": 83,
+     "7": 89,
+     "8": 213,
+     "9": 135
+    },
+    "auroc_ovo_macro": 0.5024737472219385
+   },
+   "inspire": {
+    "n": 2048,
+    "accuracy": 0.078125,
+    "macro_f1": 0.04144136581130482,
+    "weighted_f1": 0.04170881594517416,
+    "mae_bins": 3.09912109375,
+    "within1_acc": 0.31591796875,
+    "qwk": 0.054563440677867114,
+    "classes_present": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "class_counts": {
+     "0": 203,
+     "1": 79,
+     "2": 311,
+     "3": 222,
+     "4": 183,
+     "5": 175,
+     "6": 139,
+     "7": 146,
+     "8": 367,
+     "9": 223
+    },
+    "auroc_ovo_macro": 0.5047609005994296
+   }
+  },
+  "icu_los_24h": {
+   "hirid": {
+    "n": 1659,
+    "accuracy": 0.4448462929475588,
+    "macro_f1": 0.07128367906968441,
+    "weighted_f1": 0.29070245937252737,
+    "mae_bins": 1.9415310427968655,
+    "within1_acc": 0.6063893911995177,
+    "qwk": -0.010211360773895839,
+    "classes_present": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "class_counts": {
+     "1": 771,
+     "2": 276,
+     "3": 152,
+     "4": 98,
+     "5": 89,
+     "6": 54,
+     "7": 37,
+     "8": 124,
+     "9": 58
+    },
+    "auroc_ovo_macro": 0.5058084218344469
+   }
+  },
+  "drug": {
+   "mimic4": {
+    "n": 2048,
+    "labels_per_visit": 20.03369140625,
+    "micro_f1@fixed0.5": 0.07753645449925903,
+    "macro_f1@fixed0.5": 0.06777345730583408,
+    "jaccard@fixed0.5": 0.040025206401285804,
+    "threshold": 0.41,
+    "micro_f1@thr": 0.0784667547244381,
+    "macro_f1@thr": 0.07877027521503442,
+    "jaccard@thr": 0.04074280750369267,
+    "macro_f1_classes_evaluated": 381,
+    "classes_without_positives": 115,
+    "precision@5": 0.03369140625,
+    "recall@5": 0.008058385585092333,
+    "precision@10": 0.034423828125,
+    "recall@10": 0.01611577225620198,
+    "precision@20": 0.035668945312500006,
+    "recall@20": 0.03324186747549251,
+    "sample_auroc": 0.5126203481421935,
+    "sample_ap": 0.0503505445279
+   },
+   "inspire": {
+    "n": 2048,
+    "labels_per_visit": 10.6396484375,
+    "micro_f1@fixed0.5": 0.04120613150463897,
+    "macro_f1@fixed0.5": 0.0490487891717129,
+    "jaccard@fixed0.5": 0.02089312699636,
+    "threshold": 0.39,
+    "micro_f1@thr": 0.044002137390026015,
+    "macro_f1@thr": 0.05975855740863975,
+    "jaccard@thr": 0.022430075121116517,
+    "macro_f1_classes_evaluated": 286,
+    "classes_without_positives": 210,
+    "precision@5": 0.019726562500000003,
+    "recall@5": 0.01181375998062971,
+    "precision@10": 0.02265625,
+    "recall@10": 0.02368576268554535,
+    "precision@20": 0.02236328125,
+    "recall@20": 0.042667726816764,
+    "sample_auroc": 0.49989366258234935,
+    "sample_ap": 0.0313626114813813
+   }
+  }
+ },
+ "passed": true,
+ "failed": []
+}

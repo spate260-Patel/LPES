@@ -1,0 +1,73 @@
+{
+ "run_name": "ft_mimic4_heads",
+ "graph": "~/lpes/mightehr/processed/combined_graph_v3",
+ "tasks": [
+  "mort",
+  "readm15_disch",
+  "los_admit",
+  "icu_los_24h",
+  "drug"
+ ],
+ "main_tasks": [
+  "mort",
+  "readm15_disch",
+  "los_admit",
+  "icu_los_24h",
+  "drug"
+ ],
+ "task_weights": {
+  "mort": 1.0,
+  "readm15_disch": 1.0,
+  "los_admit": 1.0,
+  "icu_los_24h": 1.0,
+  "drug": 1.0
+ },
+ "batch_sizes": {
+  "mort": 512,
+  "readm15_disch": 512,
+  "los_admit": 512,
+  "icu_los_24h": 256,
+  "drug": 512
+ },
+ "eval_batch_size": 1024,
+ "steps_per_epoch": 500,
+ "max_epochs": 10,
+ "patience": 3,
+ "lr": 0.0005,
+ "weight_decay": 1e-05,
+ "warmup_steps": 100,
+ "min_lr_frac": 0.1,
+ "grad_clip": 1.0,
+ "accum_steps": 1,
+ "d": 128,
+ "heads": 8,
+ "layers": 2,
+ "dropout": 0.3,
+ "fanout": 10,
+ "max_hist": 50,
+ "pos_weight_cap": 10.0,
+ "class_weight_cap": 5.0,
+ "drug_filter": "valid_who_atc4",
+ "seed": 612,
+ "amp": false,
+ "exclude_train_datasets": {
+  "mort": [
+   "inspire"
+  ],
+  "readm15_disch": [
+   "inspire"
+  ],
+  "los_admit": [
+   "inspire"
+  ],
+  "icu_los_24h": [
+   "inspire"
+  ],
+  "drug": [
+   "inspire"
+  ]
+ },
+ "init_checkpoint": "~/lpes/mightehr/ckpt/combined_train_v3/main_s612/best_overall.pt",
+ "freeze_encoder": true,
+ "encoder_lr_mult": 1.0
+}

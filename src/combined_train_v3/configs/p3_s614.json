@@ -1,0 +1,73 @@
+{
+ "run_name": "p3_s614",
+ "graph": "~/lpes/mightehr/processed/combined_graph_v3",
+ "tasks": [
+  "mort",
+  "readm15_disch",
+  "los_admit",
+  "drug"
+ ],
+ "main_tasks": [
+  "mort",
+  "readm15_disch",
+  "los_admit",
+  "drug"
+ ],
+ "task_weights": {
+  "mort": 1.0,
+  "readm15_disch": 1.0,
+  "los_admit": 1.0,
+  "drug": 1.0
+ },
+ "batch_sizes": {
+  "mort": 512,
+  "readm15_disch": 512,
+  "los_admit": 512,
+  "drug": 512
+ },
+ "eval_batch_size": 1024,
+ "steps_per_epoch": 500,
+ "max_epochs": 60,
+ "patience": 10,
+ "lr": 0.0005,
+ "weight_decay": 1e-05,
+ "warmup_steps": 500,
+ "min_lr_frac": 0.1,
+ "grad_clip": 1.0,
+ "accum_steps": 1,
+ "d": 128,
+ "heads": 8,
+ "layers": 2,
+ "dropout": 0.3,
+ "fanout": 10,
+ "max_hist": 50,
+ "pos_weight_cap": 10.0,
+ "class_weight_cap": 5.0,
+ "drug_filter": "valid_who_atc4",
+ "seed": 614,
+ "amp": false,
+ "exclude_train_datasets": {},
+ "init_checkpoint": null,
+ "freeze_encoder": false,
+ "encoder_lr_mult": 1.0,
+ "selection": {
+  "policy": "smoothed_per_task",
+  "window": 3,
+  "min_delta": {
+   "mort": 0.0036,
+   "readm15_disch": 0.0012,
+   "los_admit": 0.0011,
+   "drug": 0.0008
+  },
+  "task_patience": 8,
+  "derivation": "protocol v3 (declared 2026-12-05 from VALIDATION evidence only: ANALYSIS_main_s612.md and p2 validation curves). Changes vs p2: (1) mortality selection on MIMIC-IV only (INSPIRE still evaluated and logged; 39 validation deaths made it drive best_mort to epochs 1-3); min_delta mort = 0.0036 = 1 x mean paired-difference bootstrap SE of MIMIC-IV mortality AUROC in main_s612; other deltas unchanged. (2) mortality batch split proportional to dataset size (alloc_power 1.0: INSPIRE 44 of 512 instead of 120), so INSPIRE is not passed ~3x more often than MIMIC-IV. (3) icu_los_24h removed from training and the composite (no skill on validation; HiRID still in the graph).",
+  "datasets": {
+   "mort": [
+    "mimic4"
+   ]
+  }
+ },
+ "alloc_power": {
+  "mort": 1.0
+ }
+}
