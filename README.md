@@ -107,12 +107,17 @@ with statistically significant gains on all four tasks (mortality +2.7, readmiss
 length of stay +3.9, drug recommendation +1.5 AUROC / +5.2 AUPR).
 Details: [src/newmodel/README.md](src/newmodel/README.md).
 
+**Standard GNN baselines** (only v2's graph layer swapped, 1 seed): GraphSAGE 81.76 and GAT 81.74 match v2 (81.47 ± 0.08),
+R-GCN 81.35 ties, and relation-agnostic GCN 80.82 is worse. All GNNs beat v2 on drug AUPR.
+Details: [results_summary/gnn_baselines/README.md](results_summary/gnn_baselines/README.md).
+
 ## v3: one graph over four datasets, joint training (src/combined_graph_v3, src/combined_train_v3)
 
 A single heterogeneous temporal graph over MIMIC-IV, MIMIC-III, INSPIRE and HiRID (10 node types, 44 relations, 757,371 visits;
 validated 44/44), and the v2 graph transformer trained jointly on five tasks with per-task leak-free views. Three seeds; the test
 set was evaluated once with frozen selections. MIMIC-IV mortality ties v2 on the same test admissions (0.808 vs 0.802); drug
-ranking is below v2; protocol v3 (mortality selected on MIMIC-IV only) is running.
+ranking is below v2. Protocol v3 (mortality selected on MIMIC-IV only) is complete on 3 seeds (validation MIMIC-IV mortality
+0.762 → 0.797). A drug-only control shows joint training costs drug micro-F1 about 13 points (0.664 vs 0.535, 1 seed).
 Graph: [src/combined_graph_v3/README.md](src/combined_graph_v3/README.md) | training: [src/combined_train_v3/README.md](src/combined_train_v3/README.md) |
 results: [results_summary/combined_v3/README.md](results_summary/combined_v3/README.md). `src/combined/` is the earlier combined
 pipeline that v3 supersedes.
@@ -122,7 +127,7 @@ pipeline that v3 supersedes.
 | Path | Contents |
 |---|---|
 | `src/` (step1–5, `train.py`, `evaluate.py`) | v1 replication of MiGHT-EHR (faithful and leak-free) |
-| `src/newmodel/` | v2 model, ablations, no-graph baselines |
+| `src/newmodel/` | v2 model, ablations, no-graph baselines, standard GNN baselines |
 | `src/external/`, `src/mimic3/`, `src/analysis/` | zero-shot external validation, MIMIC-III pipeline, dataset analyses |
 | `src/combined/` | first combined four-dataset pipeline (superseded) |
 | `src/combined_graph_v3/`, `src/combined_train_v3/` | v3 graph build and joint training |
@@ -131,6 +136,10 @@ pipeline that v3 supersedes.
 | `research/` | dataset-access research and its deck |
 
 Data, processed graphs, checkpoints, logs and raw results stay on Sol and are git-ignored (PhysioNet DUA).
+
+## What has been pushed
+
+A dated log of every contribution to this repository (branches, pull requests, results): [HISTORY.md](HISTORY.md).
 
 ## Results summary
 

@@ -83,3 +83,11 @@ No MIMIC data or derived files are stored in this repository (PhysioNet data use
 - `patch_batch2.py`, `run_batch2.sh`, `baseline_flat.py`, `batch2_report.py`: feature-group ablations,
   v2-lite (3 seeds) and no-graph baselines (gradient boosting, MLP).
 - Results: [results_summary/README.md](../../results_summary/README.md). v2 over 3 seeds: 81.47 +/- 0.08 mean AUROC.
+
+## GNN baselines (Dec 2026)
+
+- `model_gnn_baselines.py`: GCN / R-GCN / GraphSAGE / GAT layers that replace only v2's graph layer.
+- `train_gnn.py`: copy of `train_v2.py` with `--encoder {gcn,rgcn,sage,gat}` and `--device cpu`.
+- `run_gnn_cpu.sh`: Slurm CPU job that trains all four encoders in parallel (`SEED=613 sbatch run_gnn_cpu.sh` for more seeds).
+- `gnn_report.py`: builds the comparison table vs v2, MLP and gradient boosting on the same test visits.
+- Results: [results_summary/gnn_baselines/README.md](../../results_summary/gnn_baselines/README.md).
