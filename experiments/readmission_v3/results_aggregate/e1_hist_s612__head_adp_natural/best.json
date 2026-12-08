@@ -1,0 +1,7 @@
+{
+ "base_exp": "e1_hist_s612",
+ "variant": "adp_natural",
+ "label": "A",
+ "val_readm_auroc": 0.6948660150395157,
+ "epoch": 21
+}

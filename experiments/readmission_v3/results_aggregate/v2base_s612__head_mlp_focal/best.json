@@ -1,0 +1,7 @@
+{
+ "base_exp": "v2base_s612",
+ "variant": "mlp_focal",
+ "label": "A",
+ "val_readm_auroc": 0.6601119296973124,
+ "epoch": 2
+}

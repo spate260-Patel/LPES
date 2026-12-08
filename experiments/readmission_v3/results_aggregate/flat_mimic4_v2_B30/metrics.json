@@ -1,0 +1,32 @@
+{
+ "args": {
+  "data": "mimic4",
+  "feats": "v2",
+  "readm_label": "B30",
+  "tasks": "readm,mort,los",
+  "seed": 612,
+  "disch_groups": "",
+  "max_iter": 400
+ },
+ "val/readm_auroc": 0.7462263020554925,
+ "val/readm_aupr": 0.49986165184908665,
+ "val/readm_prev": 0.22666093204473006,
+ "test_core/readm_auroc": 0.7713015699312865,
+ "test_core/readm_aupr": 0.5606750790174355,
+ "test_core/readm_prev": 0.23920563741191544,
+ "test_all/readm_auroc": 0.7611310098240731,
+ "test_all/readm_aupr": 0.5363744469499001,
+ "test_all/readm_prev": 0.2293666760039726,
+ "val/mort_auroc": 0.8040703081933418,
+ "val/mort_aupr": 0.10819965104677803,
+ "val/mort_prev": 0.02301845819761129,
+ "test_core/mort_auroc": 0.808328690679395,
+ "test_core/mort_aupr": 0.11439752853221381,
+ "test_core/mort_prev": 0.023700777681767683,
+ "test_all/mort_auroc": 0.8017006380372791,
+ "test_all/mort_aupr": 0.1026050985295484,
+ "test_all/mort_prev": 0.022154204926395568,
+ "val/los_auroc": 0.8027672975250897,
+ "test_core/los_auroc": 0.8263576673737242,
+ "test_all/los_auroc": 0.8029144531015829
+}

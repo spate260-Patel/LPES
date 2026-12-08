@@ -1,0 +1,32 @@
+{
+ "args": {
+  "data": "mimic3",
+  "feats": "hist_disch",
+  "readm_label": "A",
+  "tasks": "readm,mort,los",
+  "seed": 612,
+  "disch_groups": "",
+  "max_iter": 400
+ },
+ "val/readm_auroc": 0.6865704028090108,
+ "val/readm_aupr": 0.19661969588234116,
+ "val/readm_prev": 0.09306569343065693,
+ "test_core/readm_auroc": 0.7589181902434915,
+ "test_core/readm_aupr": 0.23471182054617581,
+ "test_core/readm_prev": 0.06646216768916155,
+ "test_all/readm_auroc": 0.7549821543502429,
+ "test_all/readm_aupr": 0.22844311128412095,
+ "test_all/readm_prev": 0.07130281690140845,
+ "val/mort_auroc": 0.6890086676740113,
+ "val/mort_aupr": 0.270971411038525,
+ "val/mort_prev": 0.12682481751824817,
+ "test_core/mort_auroc": 0.6409693183535694,
+ "test_core/mort_aupr": 0.2032013177490143,
+ "test_core/mort_prev": 0.11758691206543967,
+ "test_all/mort_auroc": 0.6667456797675486,
+ "test_all/mort_aupr": 0.2191514578863726,
+ "test_all/mort_prev": 0.11443661971830986,
+ "val/los_auroc": 0.7692213580584482,
+ "test_core/los_auroc": 0.7797951393626467,
+ "test_all/los_auroc": 0.7755164164080978
+}

@@ -1,0 +1,39 @@
+# V3 GPU queue (processed in order; finished experiments are skipped). exp|data|train_v3 args
+# wait (max 90 min) until prep_v3 for MIMIC-IV has been written on the Jupyter node
+!wait_prep_iv|mimic4|for i in $(seq 90); do [ -f /scratch/dpate265/lpes/mightehr/experiments/readmission_v3/processed/mimic4/labels_v3.parquet ] && break; sleep 60; done; [ -f /scratch/dpate265/lpes/mightehr/experiments/readmission_v3/processed/mimic4/labels_v3.parquet ]
+!fatal_smoke|mimic4|V3_ROOT=/scratch/dpate265/lpes/mightehr/experiments/readmission_v3_smoke $HOME/.conda/envs/mightehr/bin/python /home/dpate265/lpes_experiments/readmission_v3/src/train_v3.py --exp smoke_full --epochs 1 --max_steps 3 --eval_every 1 --hist --adapter readm_mort --readm_label B30 --readm_loss focal && V3_ROOT=/scratch/dpate265/lpes/mightehr/experiments/readmission_v3_smoke $HOME/.conda/envs/mightehr/bin/python /home/dpate265/lpes_experiments/readmission_v3/src/train_v3.py --exp smoke_v2 --epochs 1 --max_steps 3 --eval_every 1
+# --- MIMIC-IV, Track A (existing benchmark labels) ---
+v2base_s612|mimic4|
+e1_hist_s612|mimic4|--hist
+e2_hist_adp_s612|mimic4|--hist --adapter readm
+# --- MIMIC-III data (GPU part: concept features, TransE) ---
+!m3_gpu|mimic3|STAGE=gpu bash /home/dpate265/lpes_experiments/readmission_v3/src/run_data_m3.sh
+# --- MIMIC-III (adults), Track A; lr 3e-4 as in the repo's MIMIC-III setting (run_m3.sh) ---
+v2base_m3_s612|mimic3|--lr 3e-4
+e1_hist_m3_s612|mimic3|--lr 3e-4 --hist
+e2_hist_adp_m3_s612|mimic3|--lr 3e-4 --hist --adapter readm
+# --- MIMIC-IV, Track B (discharge-based 30-day readmission) ---
+v2base_B30_s612|mimic4|--readm_label B30
+e2_hist_adp_B30_s612|mimic4|--readm_label B30 --hist --adapter readm
+# --- Experiments 3/4: readmission heads and losses on FROZEN encoders (validation-selected) ---
+!head_v2base|mimic4|V3_ROOT=/scratch/dpate265/lpes/mightehr/experiments/readmission_v3 $HOME/.conda/envs/mightehr/bin/python /home/dpate265/lpes_experiments/readmission_v3/src/head_v3.py --base_exp v2base_s612 --data mimic4
+!head_e1|mimic4|V3_ROOT=/scratch/dpate265/lpes/mightehr/experiments/readmission_v3 $HOME/.conda/envs/mightehr/bin/python /home/dpate265/lpes_experiments/readmission_v3/src/head_v3.py --base_exp e1_hist_s612 --data mimic4
+!head_v2base_m3|mimic3|V3_ROOT=/scratch/dpate265/lpes/mightehr/experiments/readmission_v3 $HOME/.conda/envs/mightehr/bin/python /home/dpate265/lpes_experiments/readmission_v3/src/head_v3.py --base_exp v2base_m3_s612 --data mimic3
+# --- V2 baseline seed replicates (model init only; split fixed) ---
+v2base_s613|mimic4|--seed 613
+v2base_s614|mimic4|--seed 614
+# --- E2 ablations (validation-selected): adapter without history-in-encoder (drug -0.3 in E1/E2), and readm+mort adapter ---
+e2_adp_s612|mimic4|--adapter readm
+e2_hist_adpmort_s612|mimic4|--hist --adapter readm_mort
+# --- 2026-12-01: E5 final config selected on VALIDATION (E2-adp: best val readm 70.03 and val mean 81.18) ---
+e2_adp_s613|mimic4|--adapter readm --seed 613
+e2_adp_s614|mimic4|--adapter readm --seed 614
+e2_adp_m3_s612|mimic3|--lr 3e-4 --adapter readm
+e2_adp_B30_s612|mimic4|--readm_label B30 --adapter readm
+# --- data experiments: MIMIC-III CareVue-only (matched), joint IV + III-CareVue, IV -> III transfer (joint node space) ---
+v2base_m3cv_s612|mimic3|--lr 3e-4 --keep_col carevue
+e2_adp_m3cv_s612|mimic3|--lr 3e-4 --adapter readm --keep_col carevue
+v2base_joint_s612|joint|
+e2_adp_joint_s612|joint|--adapter readm
+e2_adp_jointcv_s612|joint|--lr 3e-4 --adapter readm --keep_col carevue
+e2_adp_xfer_s612|joint|--lr 1e-4 --adapter readm --keep_col carevue --init_ckpt /scratch/dpate265/lpes/mightehr/experiments/readmission_v3/checkpoints/e2_adp_s612_best.pt

@@ -1,0 +1,7 @@
+{
+ "base_exp": "v2base_m3_s612",
+ "variant": "lin_weighted",
+ "label": "A",
+ "val_readm_auroc": 0.6944707460448968,
+ "epoch": 12
+}

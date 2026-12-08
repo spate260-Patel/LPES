@@ -1,0 +1,7 @@
+{
+ "base_exp": "v2base_m3_s612",
+ "variant": "adp_natural",
+ "label": "A",
+ "val_readm_auroc": 0.6933167633250482,
+ "epoch": 10
+}
