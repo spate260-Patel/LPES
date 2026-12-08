@@ -156,6 +156,8 @@ no-graph MLP by 3.4 points. Results: [results_summary/external/README.md](result
 Code and run order: [src/external/README.md](src/external/README.md); dataset analyses in `src/analysis/`;
 MIMIC-III training pipeline in `src/mimic3/`.
 
+Dataset EDA (MIMIC-IV, HiRID): see branch dataset-eda/mimic4-hirid-2026-11-20.
+
 ## License and copyright
 
 © 2026  Shreel Dipakkumar Patel, Dakshkumar Jignesh Patel, Jay Pareshbhai Patel, Naimish Hareshbhai Shiyani
