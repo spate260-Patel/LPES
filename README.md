@@ -158,7 +158,7 @@ MIMIC-III training pipeline in `src/mimic3/`.
 
 ## License and copyright
 
-© 2026 Dakshkumar Jignesh Patel, Shreel Dipakkumar Patel, Jay Pareshbhai Patel, Naimish Hareshbhai Shiyani
+© 2026  Shreel Dipakkumar Patel, Dakshkumar Jignesh Patel, Jay Pareshbhai Patel, Naimish Hareshbhai Shiyani
 
 Developed as a course project for CSE 576: Topics in NLP, Fall 2026, at Arizona State University.
 Course instructor: Dr. Vivek Gupta.
