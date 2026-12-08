@@ -131,6 +131,7 @@ pipeline that v3 supersedes.
 | `src/external/`, `src/mimic3/`, `src/analysis/` | zero-shot external validation, MIMIC-III pipeline, dataset analyses |
 | `src/combined/` | first combined four-dataset pipeline (superseded) |
 | `src/combined_graph_v3/`, `src/combined_train_v3/` | v3 graph build and joint training |
+| `experiments/readmission_v3/` | readmission study: label audit, discharge adapter, bootstrap reports ([README](experiments/readmission_v3/README.md)) |
 | `results_summary/` | aggregate results only (no patient-level data) |
 | `docs/presentations/`, `docs/reports/` | meeting decks (with build script) and result reports |
 | `research/` | dataset-access research and its deck |
@@ -154,3 +155,24 @@ CareVue patients that cannot overlap MIMIC-IV) and drops to 65.3 on INSPIRE, whe
 no-graph MLP by 3.4 points. Results: [results_summary/external/README.md](results_summary/external/README.md).
 Code and run order: [src/external/README.md](src/external/README.md); dataset analyses in `src/analysis/`;
 MIMIC-III training pipeline in `src/mimic3/`.
+
+## License and copyright
+
+© 2026 Dakshkumar Jignesh Patel, Shreel Dipakkumar Patel, Jay Pareshbhai Patel, Naimish Hareshbhai Shiyani
+
+Developed as a course project for CSE 576: Topics in NLP, Fall 2026, at Arizona State University.
+Course instructor: Dr. Vivek Gupta.
+
+**License.** The code, documentation, presentations and aggregate results in this repository are released under the
+[MIT License](LICENSE).
+
+**Not covered by this license.**
+- **Datasets.** MIMIC-IV, MIMIC-III, INSPIRE and HiRID are not included and are not redistributed. Each must be obtained
+  from PhysioNet under its own credentialed data use agreement. Derived patient-level files (processed graphs, features,
+  checkpoints, predictions) are never committed.
+- **Third-party software and models**, used under their own licenses: PyTorch, DGL, PyHealth (ICD/NDC → CCS/ATC mappings),
+  scikit-learn, Hugging Face Transformers, and the pretrained Bio_ClinicalBERT (Alsentzer et al., 2019) and SapBERT
+  (Liu et al., 2021) models. The Clinical Classifications Software (CCS) is published by AHRQ / HCUP.
+- **MiGHT-EHR** (Rayas, Wang and Turaga): the model is re-implemented here from the paper's equations; no code from the
+  original authors is included.
+

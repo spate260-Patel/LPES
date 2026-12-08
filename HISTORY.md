@@ -7,6 +7,8 @@ and HiRID data, processed graphs, checkpoints, predictions and logs are never co
 
 | Date | Branch / PR | What was added |
 |---|---|---|
+| 2026-12-08 | `readmission-v3` (merge) | Readmission V3 experiment: label audit, discharge adapter, frozen-encoder heads, aggregate results and bootstrap significance reports; LICENSE (MIT) and course copyright notice |
+| 2026-12-08 | PR #6 `results/p3-final-gnn-baselines` | Protocol v3 final validation results, drug-only control, standard GNN baselines; 7 Dec progress deck |
 | 2026-12-06 | PR #5 `v3/joint-training-results` | Combined four-dataset graph v3 (MIMIC-IV, MIMIC-III, INSPIRE, HiRID; 10 node types, 44 relations, 757,371 visits); joint five-task training; one-time test evaluation with frozen selections; protocol v3 declaration; v3 results summary and reports; docs reorganised |
 | 2026-12-02 | `main` | Prioritised LPES dataset-access deck (`research/`) |
 | 2026-12-01 | PRs #3, #4 `docs/progress-update-2026-12-01` | Instructor-meeting progress deck; joint-training curves, verdict and v3 next-steps slides |
@@ -23,9 +25,6 @@ and HiRID data, processed graphs, checkpoints, predictions and logs are never co
 
 | Date | Branch | What it holds |
 |---|---|---|
-| 2026-12-08 | `results/p3-final-gnn-baselines` | Protocol v3 final validation results (3 seeds) and drug-only control; standard GNN baselines (GCN, R-GCN, GraphSAGE, GAT) code and results; this history file |
-| 2026-12-06 | `docs/progress-update-2026-12-07` | 7 Dec progress deck with joint-training test results |
-| 2026-12-06 | `readmission-v3` | Readmission V3 experiment: pipeline, training, evaluation, aggregate results and bootstrap significance reports |
 | 2026-11-20 | `dataset-eda/mimic4-hirid-2026-11-20` | MIMIC-IV 3.1 and HiRID EDA write-ups, methods and next steps, aggregate-only audit helpers |
 | 2026-11-18 / 19 | `codex/hirid-recovery-and-benchmark` | HiRID archive recovery, audited ICU mortality comparisons, HiRID → v2 inputs with frozen missing-input diagnostics |
 
