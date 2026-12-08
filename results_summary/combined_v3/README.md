@@ -54,26 +54,41 @@ picked at epochs 1–3 by noisy INSPIRE validation (39 deaths) and loses. (2) IN
 (test), no better than v2 zero-shot (0.70). (3) Drug ranking is below v2. (4) HiRID ICU LoS at 24 h has no skill with the permitted
 inputs. (5) Averaging the 3 seeds helps every main task.
 
-## 3. Protocol v3 (in progress, validation only)
+## 3. Protocol v3: final validation results (3 seeds, completed 2026-12-07)
 
 Declared 2026-12-05 from validation evidence only (`METRICS_AND_SELECTION.md` §Protocol v3): mortality selected on MIMIC-IV only,
-mortality batch split proportional to dataset size (INSPIRE 44 of 512 instead of 120), `icu_los_24h` removed. Interim curves after
-33 epochs: `p3_s61*_interim/history.jsonl`.
+mortality batch split proportional to dataset size (INSPIRE 44 of 512 instead of 120), `icu_los_24h` removed. All three seeds ran to
+early stop (every main task stalled for 8 epochs). Each was trained in two Slurm pieces, with a resume at epoch 33 (checkpoint
+resume verified by the pilot gate). **Test not yet evaluated for protocol v3.**
 
-| Mortality checkpoint | Epochs (3 seeds) | MIMIC-IV AUROC (val) | INSPIRE AUROC (val) |
-|---|---|---|---|
-| p2 | 1, 3, 1 | 0.762 ± 0.016 | 0.894 |
-| p3 (interim) | 7, 8, 8 | **0.798 ± 0.004** | 0.892 |
+| Task / dataset | Metric (val) | p2 (3 seeds) | **p3 (3 seeds)** | p3 best epochs |
+|---|---|---|---|---|
+| Mortality / MIMIC-IV | AUROC | 0.762 ± 0.016 | **0.797 ± 0.004** | 7, 8, 8 |
+| Mortality / INSPIRE | AUROC (not selected on) | 0.894 | 0.892 | same checkpoint |
+| Readmission ≤ 15 d / MIMIC-IV | AUROC | 0.714 ± 0.001 | 0.712 ± 0.001 | 12, 13, 21 |
+| LoS at admission (MIMIC-IV, INSPIRE mean) | macro-F1 | 0.209 | 0.210 ± 0.001 | 50, 21, 31 |
+| Drug (MIMIC-IV, INSPIRE mean) | micro-F1 | 0.536 | 0.535 ± 0.001 | 50, 41, 35 |
+| Composite (selection score) | | 0.461 (5 tasks) | 0.558 ± 0.001 (4 tasks) | |
 
-Readmission and drug unchanged; LoS at admission +0.001 to +0.003 macro-F1 on every seed. A drug-only run
-(`p3_task_drug_s612`) tests whether joint training costs drug ranking.
+Runs (job IDs): s612 = 3207293 + 3274391 (58 epochs), s613 = 3207296 + 3277902 (49 epochs), s614 = 3207297 + 3277865 (43 epochs).
+The p2 and p3 composites are not comparable because p3 dropped `icu_los_24h`.
+
+**Drug-only control (`p3_task_drug_s612`, job 3207295, 1 seed).** Drug alone, with the same data, view, loss, optimiser and
+per-step drug batch (378 MIMIC-IV + 134 INSPIRE), stopped at epoch 57. Best validation drug micro-F1 was **0.664** (MIMIC-IV 0.670,
+INSPIRE 0.658), against **0.535** under joint training. This is a single seed on validation only, but the gap (~13 points) is far
+larger than the seed SD (0.001). **Joint training costs drug recommendation.** Next: 2 more drug-only seeds, then test.
+
+**Findings.** (1) Protocol v3 fixes the mortality selection problem from p2. MIMIC-IV mortality rises from 0.762 to 0.797 on
+validation and is stable across seeds. (2) The other tasks are unchanged. (3) Drug recommendation is much better trained alone, so
+a drug head trained separately (or a task-grouped model) should be the default for drug.
 
 ## Files
 
 | Path | Contents |
 |---|---|
 | `p2_s61*/` | DONE, run manifest (config, cohort counts, environment), per-epoch history, frozen selection, per-checkpoint test metrics |
-| `p3_s61*_interim/` | protocol v3 history after the first 33 epochs (runs continue) |
+| `p3_s61*/` | protocol v3 final runs: DONE (best per task), run manifest, full per-epoch history |
+| `p3_task_drug_s612/` | drug-only control under the p3 policy (1 seed) |
 | `main_s612/` | protocol v1 baseline run, its bootstrap analysis and the noise-derived `min_delta` values |
 | `test_summary.*`, `val_summary.*` | `src/combined_train_v3/analysis/test_summary.py` output |
 | `pilot_*_result.json` | GPU pilot acceptance gates |

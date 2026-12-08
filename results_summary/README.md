@@ -67,9 +67,24 @@ See `batch2_flat.csv`.
 3. The gain comes from patient information (labs, history, admission context, a larger cohort), not from the added attention components.
 4. A model without a graph, given the same information, matches v2 on mortality, readmission and length of stay. The graph helps drug recommendation (+1.05 AUROC, +4.3 AUPR). Caveat: the no-graph models see only the previous visit's top-200 drugs, while v2 sees all drugs in the history.
 
+## 5. Standard GNN baselines (GCN, R-GCN, GraphSAGE, GAT), 1 seed
+
+Only the graph layer of v2 is swapped; everything else is identical. Same test visits.
+
+| Model | Mortality | Readmission | Length of stay | Drug AUROC | Drug AUPR | Mean AUROC |
+|---|---|---|---|---|---|---|
+| v2 (3 seeds) | 80.22 | 67.63 | 81.97 | 96.07 | 64.92 | 81.47 ± 0.08 |
+| GCN | 78.79 | 66.14 | 81.99 | 96.36 | 66.60 | 80.82 (v2 better) |
+| R-GCN | 79.29 | 67.09 | 82.55 | 96.49 | 67.32 | 81.35 (same) |
+| GraphSAGE | 80.07 | 67.79 | 82.68 | 96.48 | 67.39 | 81.76 (+0.28) |
+| GAT | 80.43 | 67.55 | 82.51 | 96.47 | 67.28 | 81.74 (+0.27) |
+
+Standard GraphSAGE / GAT match v2. Relation-agnostic GCN is worse. All GNNs beat v2 on drug AUPR. Single seed: needs 2 more.
+Details: [gnn_baselines/README.md](gnn_baselines/README.md).
+
 ## Next steps
 
-GCN / GraphSAGE / GAT / R-GCN under the leak-free protocol; an event-level graph with availability timestamps; admission-time length of stay; MIMIC-III and external datasets.
+More seeds for the GNN baselines; an event-level graph with availability timestamps; admission-time length of stay; MIMIC-III and external datasets.
 
 ## External validation (zero-shot on MIMIC-III and INSPIRE)
 
@@ -81,5 +96,7 @@ unseen hospitals, and findings.
 One graph over four datasets and one model trained jointly on five tasks; 3 seeds, test evaluated once with frozen
 selections. On the same 27,444 MIMIC-IV test admissions, v3 ties v2 on mortality (0.808 vs 0.802, +0.6 [−0.2, +1.4]) with the
 best-overall checkpoint, drug ranking is below v2 (per-visit AP 0.575 vs 0.627), INSPIRE mortality is 0.72 on test, and HiRID
-ICU LoS at 24 h has no skill. Protocol v3 (mortality selected on MIMIC-IV) is running.
+ICU LoS at 24 h has no skill. Protocol v3 (mortality selected on MIMIC-IV only) finished on 3 seeds. Validation MIMIC-IV
+mortality rose from 0.762 to 0.797 ± 0.004 with other tasks unchanged. A drug-only control reaches drug micro-F1 0.664 vs 0.535
+under joint training (1 seed), so joint training costs drug recommendation.
 Details: [combined_v3/README.md](combined_v3/README.md).
