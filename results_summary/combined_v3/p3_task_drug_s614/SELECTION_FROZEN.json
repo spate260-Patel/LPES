@@ -1,0 +1,23 @@
+{
+ "run": "p3_task_drug_s614",
+ "frozen_at": "2026-12-10 (before any test-set read for this run)",
+ "checkpoints": [
+  "best_drug"
+ ],
+ "checkpoint_epochs": {
+  "best_drug": 50
+ },
+ "checkpoint_sha256": {
+  "best_drug": "fb2c76188a1fc9b66dcb07115109e5a7e33de35a754dbd481790d274502ee9e3"
+ },
+ "config": "see run_manifest.json",
+ "primary_reporting": {
+  "drug": "best_drug"
+ },
+ "protocol": "drug-only training under the p2 selection policy (configs/p3_task_drug_s61x.json)",
+ "declared_ensemble": "Mean of the 3 seeds' (p3_task_drug_s612/613/614) best_drug probabilities; drug threshold selected on the validation ensemble. p3_task_drug_s614 is frozen with this same declaration when its run finishes; the drug-only test is read only once all 3 seeds are frozen.",
+ "declared_comparisons": "(1) drug-only vs joint (p3 best_drug ensemble) on identical test visits: micro-F1@thr, per-visit AUROC and AP, paired patient-level bootstrap of the per-visit AP difference; (2) vs v2 on shared visits and shared ATC-4 classes (exploratory, as in p2).",
+ "leakage_check_2026_12_10": "drug view identical to joint training: target visit's prescribed/prescribed_in edges hidden; no drug-derived visit features; TransE fold-in uses diagnoses and procedures only.",
+ "thresholds": "single checkpoints: validation thresholds stored in the checkpoint, never re-selected on test",
+ "rule": "Test results must not be used to choose any later configuration or checkpoint."
+}

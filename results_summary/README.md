@@ -67,24 +67,24 @@ See `batch2_flat.csv`.
 3. The gain comes from patient information (labs, history, admission context, a larger cohort), not from the added attention components.
 4. A model without a graph, given the same information, matches v2 on mortality, readmission and length of stay. The graph helps drug recommendation (+1.05 AUROC, +4.3 AUPR). Caveat: the no-graph models see only the previous visit's top-200 drugs, while v2 sees all drugs in the history.
 
-## 5. Standard GNN baselines (GCN, R-GCN, GraphSAGE, GAT), 1 seed
+## 5. Standard GNN baselines (GCN, R-GCN, GraphSAGE, GAT), 3 seeds
 
 Only the graph layer of v2 is swapped; everything else is identical. Same test visits.
 
 | Model | Mortality | Readmission | Length of stay | Drug AUROC | Drug AUPR | Mean AUROC |
 |---|---|---|---|---|---|---|
 | v2 (3 seeds) | 80.22 | 67.63 | 81.97 | 96.07 | 64.92 | 81.47 ± 0.08 |
-| GCN | 78.79 | 66.14 | 81.99 | 96.36 | 66.60 | 80.82 (v2 better) |
-| R-GCN | 79.29 | 67.09 | 82.55 | 96.49 | 67.32 | 81.35 (same) |
-| GraphSAGE | 80.07 | 67.79 | 82.68 | 96.48 | 67.39 | 81.76 (+0.28) |
-| GAT | 80.43 | 67.55 | 82.51 | 96.47 | 67.28 | 81.74 (+0.27) |
+| GCN | 79.52 | 66.85 | 81.91 | 96.31 | 66.25 | 81.15 ± 0.29 (v2 better) |
+| R-GCN | 79.47 | 67.11 | 82.44 | 96.43 | 66.99 | 81.36 ± 0.03 (same) |
+| GraphSAGE | 80.19 | 67.89 | 82.56 | 96.45 | 67.26 | 81.77 ± 0.06 (+0.30) |
+| GAT | 79.66 | 67.01 | 82.31 | 96.40 | 66.85 | 81.35 ± 0.35 (same) |
 
-Standard GraphSAGE / GAT match v2. Relation-agnostic GCN is worse. All GNNs beat v2 on drug AUPR. Single seed: needs 2 more.
+Standard GraphSAGE edges v2 (+0.30); R-GCN and GAT tie; relation-agnostic GCN is worse. All GNNs beat v2 on drug AUPR.
 Details: [gnn_baselines/README.md](gnn_baselines/README.md).
 
 ## Next steps
 
-More seeds for the GNN baselines; an event-level graph with availability timestamps; admission-time length of stay; MIMIC-III and external datasets.
+Task balancing so one joint v3 model keeps drug quality; a GraphSAGE encoder inside v3; an event-level graph with availability timestamps; admission-time length of stay; MIMIC-III and external datasets.
 
 ## External validation (zero-shot on MIMIC-III and INSPIRE)
 
@@ -97,6 +97,7 @@ One graph over four datasets and one model trained jointly on five tasks; 3 seed
 selections. On the same 27,444 MIMIC-IV test admissions, v3 ties v2 on mortality (0.808 vs 0.802, +0.6 [−0.2, +1.4]) with the
 best-overall checkpoint, drug ranking is below v2 (per-visit AP 0.575 vs 0.627), INSPIRE mortality is 0.72 on test, and HiRID
 ICU LoS at 24 h has no skill. Protocol v3 (mortality selected on MIMIC-IV only) finished on 3 seeds. Validation MIMIC-IV
-mortality rose from 0.762 to 0.797 ± 0.004 with other tasks unchanged. A drug-only control reaches drug micro-F1 0.664 vs 0.535
-under joint training (1 seed), so joint training costs drug recommendation.
+mortality rose from 0.762 to 0.797 ± 0.004 with other tasks unchanged. **Test (once, frozen 2026-12-10): p3 beats v2 on MIMIC-IV
+mortality, 0.813 vs 0.802 on the same admissions (+1.1 [+0.4, +1.8]).** A 3-seed drug-only control beats joint training by 16
+per-visit AP points on test (0.734 vs 0.573) and v2 on shared classes (0.734 vs 0.627, exploratory).
 Details: [combined_v3/README.md](combined_v3/README.md).

@@ -90,3 +90,31 @@ Observations, to be confirmed by later experiments:
 - Mortality training loss kept falling (0.43 to 0.34) while validation did not, which suggests overfitting on that head.
 - icu_los_24h at a 24 h cutoff with only age, sex and APACHE is not predictive in this setup.
 - Not comparable to v2: different tasks, cohorts and drug vocabulary (METRICS_AND_SELECTION.md).
+
+## p3 and drug-only: validation results, leakage check, frozen selections (2026-12-10)
+
+Validation, 3 seeds unless noted (mean ± SD of the per-seed primary checkpoints):
+
+| | p2 | p3 | drug-only (s612, s613) |
+|---|---|---|---|
+| best_mort epochs | 1, 3, 1 | 7, 8, 8 | |
+| mort / MIMIC-IV AUROC (best_mort) | 0.762 ± 0.016 | 0.798 ± 0.004 | |
+| mort / INSPIRE AUROC (best_mort) | | 0.892 ± 0.023 | |
+| readm15_disch AUROC | | 0.713 ± 0.001 | |
+| drug / MIMIC-IV micro-F1@thr | 0.531 ± 0.002 | 0.528 ± 0.001 | 0.670 ± 0.001 |
+| drug / MIMIC-IV per-visit AP | 0.565 ± 0.002 | 0.563 ± 0.002 | 0.728 ± 0.001 |
+| drug / INSPIRE per-visit AP | 0.642 ± 0.005 | 0.643 ± 0.003 | 0.768 ± 0.001 |
+
+Validation ensemble, p3 vs p2 on identical targets (`analysis/test_summary.py --split val --prefix p3`): MIMIC-IV mortality
+best_mort +0.030 [+0.021, +0.039], best_overall +0.010 [+0.003, +0.017]; INSPIRE unchanged.
+
+Leakage check of the drug-only gain (code review, before any test read): the drug-only run uses the same `drug` view as joint
+training (target `prescribed`/`prescribed_in` edges hidden in both directions, future out-edges excluded); no visit feature is
+drug-derived (feature groups: demographics, admission, current_codes = n_dx/n_px/has_px, history, current_labs, availability);
+the TransE fold-in uses diagnosis and procedure edges only (`build_graph_v3.py`, `external/build_external.py`); co-occurrence
+edges are built from train visits only. The inputs are identical to joint training; only the task mix differs. Likely cause:
+in joint training the drug head gets a small share of the gradient (one of 4-5 losses, smallest per-batch loss scale).
+
+Frozen 2026-12-10 (`SELECTION_FROZEN.json`): p3_s612/613/614 (best_overall, best_mort, best_readm15_disch, best_los_admit,
+best_drug) and p3_task_drug_s612/613 (best_drug; s614 frozen with the same declaration when it finishes, drug-only test read
+only after that). Test job for p3: `PREFIX=p3 sbatch run_test.sh`.

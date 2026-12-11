@@ -107,8 +107,8 @@ with statistically significant gains on all four tasks (mortality +2.7, readmiss
 length of stay +3.9, drug recommendation +1.5 AUROC / +5.2 AUPR).
 Details: [src/newmodel/README.md](src/newmodel/README.md).
 
-**Standard GNN baselines** (only v2's graph layer swapped, 1 seed): GraphSAGE 81.76 and GAT 81.74 match v2 (81.47 ± 0.08),
-R-GCN 81.35 ties, and relation-agnostic GCN 80.82 is worse. All GNNs beat v2 on drug AUPR.
+**Standard GNN baselines** (only v2's graph layer swapped, 3 seeds): GraphSAGE 81.77 ± 0.06 edges v2 (81.47 ± 0.08), R-GCN
+81.36 and GAT 81.35 tie, and relation-agnostic GCN 81.15 is worse. All GNNs beat v2 on drug AUPR.
 Details: [results_summary/gnn_baselines/README.md](results_summary/gnn_baselines/README.md).
 
 ## v3: one graph over four datasets, joint training (src/combined_graph_v3, src/combined_train_v3)
@@ -116,8 +116,9 @@ Details: [results_summary/gnn_baselines/README.md](results_summary/gnn_baselines
 A single heterogeneous temporal graph over MIMIC-IV, MIMIC-III, INSPIRE and HiRID (10 node types, 44 relations, 757,371 visits;
 validated 44/44), and the v2 graph transformer trained jointly on five tasks with per-task leak-free views. Three seeds; the test
 set was evaluated once with frozen selections. MIMIC-IV mortality ties v2 on the same test admissions (0.808 vs 0.802); drug
-ranking is below v2. Protocol v3 (mortality selected on MIMIC-IV only) is complete on 3 seeds (validation MIMIC-IV mortality
-0.762 → 0.797). A drug-only control shows joint training costs drug micro-F1 about 13 points (0.664 vs 0.535, 1 seed).
+ranking is below v2. **Protocol v3** (mortality selected on MIMIC-IV only; 3 seeds, tested once) **beats v2 on MIMIC-IV
+mortality: 0.813 vs 0.802 on the same test admissions (+1.1 [+0.4, +1.8]).** A 3-seed drug-only model beats joint training by 16
+per-visit AP points on test (0.734 vs 0.573) and v2 on shared drug classes (0.734 vs 0.627, exploratory).
 Graph: [src/combined_graph_v3/README.md](src/combined_graph_v3/README.md) | training: [src/combined_train_v3/README.md](src/combined_train_v3/README.md) |
 results: [results_summary/combined_v3/README.md](results_summary/combined_v3/README.md). `src/combined/` is the earlier combined
 pipeline that v3 supersedes.
