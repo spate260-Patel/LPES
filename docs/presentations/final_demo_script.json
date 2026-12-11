@@ -1,0 +1,266 @@
+[
+ {
+  "slide": 1,
+  "start": "0:00",
+  "end": "0:15",
+  "speaker": "Shreel",
+  "lines": [
+   {
+    "show": "PPTX slide 1 (title)",
+    "say": "Hi everyone, we are team LPES: I'm Shreel, with Jay, Daksh and Naimish."
+   },
+   {
+    "show": "PPTX slide 1",
+    "say": "Our project is the Living Patient Evidence Summary."
+   },
+   {
+    "show": "PPTX slide 1",
+    "say": "We build graph models over health records that use only information available at prediction time."
+   }
+  ]
+ },
+ {
+  "slide": 2,
+  "start": "0:15",
+  "end": "0:47",
+  "speaker": "Shreel",
+  "lines": [
+   {
+    "show": "PPTX slide 2 (left: the five source boxes)",
+    "say": "A patient's record is spread across diagnoses, procedures, prescriptions, lab tests and many visits."
+   },
+   {
+    "show": "PPTX slide 2 (middle and right: graph and four task boxes)",
+    "say": "Graph models join all of this and predict four things: death at the next admission, readmission, length of stay, and needed drugs."
+   },
+   {
+    "show": "PPTX slide 2 (red 'The catch' box)",
+    "say": "But if future or test information reaches a prediction, scores look better than they really are. And doctors could end up trusting a model that only works on paper."
+   },
+   {
+    "show": "PPTX slide 2",
+    "say": "Our question: how good are these models once that is impossible?"
+   },
+   {
+    "show": "PPTX slide 2",
+    "say": "Jay will start with our data."
+   }
+  ]
+ },
+ {
+  "slide": 3,
+  "start": "0:47",
+  "end": "1:20",
+  "speaker": "Jay",
+  "lines": [
+   {
+    "show": "PPTX slide 3 (dataset table)",
+    "say": "Thanks, Shreel. We got credentialed access to four datasets from three countries."
+   },
+   {
+    "show": "PPTX slide 3 (table rows, top to bottom)",
+    "say": "MIMIC-IV, our main one, has over half a million Boston admissions. MIMIC-III is the same hospital a decade earlier, INSPIRE a surgical hospital in Seoul, and HiRID a Swiss ICU."
+   },
+   {
+    "show": "PPTX slide 3 (right: 'ICD to CCS' card)",
+    "say": "We mapped all their codes to shared categories, so a diagnosis or a lab test means the same thing everywhere."
+   },
+   {
+    "show": "PPTX slide 3 (right: '80 / 10 / 10' card)",
+    "say": "And we split by patient, so no one is in both training and test."
+   },
+   {
+    "show": "PPTX slide 3",
+    "say": "Daksh will show what we built."
+   }
+  ]
+ },
+ {
+  "slide": 4,
+  "start": "1:20",
+  "end": "1:39",
+  "speaker": "Daksh",
+  "lines": [
+   {
+    "show": "PPTX slide 4 (step 1)",
+    "say": "Thanks, Jay. First, we rebuilt the state-of-the-art model, MiGHT-EHR, and matched the paper's cohort and graph exactly."
+   },
+   {
+    "show": "PPTX slide 4 (steps 2 to 5)",
+    "say": "Then we audited it for leaks, built an improved leak-free model, v2, and finally one graph over all four datasets."
+   },
+   {
+    "show": "PPTX slide 4 (dark folder boxes at the bottom)",
+    "say": "Each step is one folder in our public repository."
+   }
+  ]
+ },
+ {
+  "slide": 5,
+  "start": "1:39",
+  "end": "2:03",
+  "speaker": "Daksh",
+  "lines": [
+   {
+    "show": "SWITCH to GitHub tab 1: github.com/spate260-Patel/LPES#repository-layout",
+    "say": "This is our public repository; the README's layout table maps the whole project."
+   },
+   {
+    "show": "GitHub: scroll slowly down the layout table",
+    "say": "The step scripts and train.py are the replication, and src/newmodel is v2 with its baselines."
+   },
+   {
+    "show": "GitHub: keep scrolling the table",
+    "say": "combined_graph_v3 and combined_train_v3 are the four-dataset graph and training, and experiments/readmission_v3 is my readmission study."
+   },
+   {
+    "show": "GitHub: click results_summary, wait 2 seconds, press Back",
+    "say": "results_summary holds only aggregate results; patient data stays on ASU's cluster."
+   }
+  ]
+ },
+ {
+  "slide": 6,
+  "start": "2:03",
+  "end": "2:43",
+  "speaker": "Daksh",
+  "lines": [
+   {
+    "show": "SWITCH to terminal (the two evaluate.py outputs are already on screen)",
+    "say": "Now our main finding. This script scores the saved test predictions."
+   },
+   {
+    "show": "Terminal: point the mouse at the row 'ours (faithful)'",
+    "say": "Under the paper's protocol, our faithful copy gets mortality AUROC 90 and AUPR 29."
+   },
+   {
+    "show": "Terminal: point the mouse at the row 'ours (leakfree)'",
+    "say": "The same model without the leaks gets 77 and 8.4."
+   },
+   {
+    "show": "SWITCH to PPTX slide 6 (bar chart)",
+    "say": "Over all four tasks, mean AUROC falls from 84.7, exactly the paper's number, to 78.4."
+   },
+   {
+    "show": "PPTX slide 6 (six red leak cards)",
+    "say": "We found six leaks, including the visit's own drugs, a path to future admissions, a visit-level split, and choosing the checkpoint on the test set. So the protocol, as described, lets a model match the published numbers through leakage alone."
+   }
+  ]
+ },
+ {
+  "slide": 7,
+  "start": "2:43",
+  "end": "3:10",
+  "speaker": "Daksh",
+  "lines": [
+   {
+    "show": "PPTX slide 7 (three cutoff boxes at the bottom left)",
+    "say": "For the four-dataset graph, each task sees the graph only up to its own prediction time."
+   },
+   {
+    "show": "SWITCH to terminal: type the grep command and press Enter",
+    "say": "Before training, 44 automated checks must pass, and all of them do."
+   },
+   {
+    "show": "SWITCH to GitHub tab 2: validate_v3.py#L213-L229 (highlighted lines)",
+    "say": "The strongest is this code: we scramble every future visit and hidden feature, then run the model again."
+   },
+   {
+    "show": "GitHub tab 2 (stay)",
+    "say": "No prediction moved: the maximum change was zero."
+   }
+  ]
+ },
+ {
+  "slide": 8,
+  "start": "3:10",
+  "end": "3:39",
+  "speaker": "Daksh",
+  "lines": [
+   {
+    "show": "SWITCH to PPTX slide 8 (bar chart)",
+    "say": "On this honest baseline, v2 adds lab values, visit history and cleaned drug labels, reaching 81.5 mean AUROC over three seeds."
+   },
+   {
+    "show": "PPTX slide 8 (right: 'Labs' card)",
+    "say": "Ablations show the gain comes from patient information, mostly the labs. In other words, knowing more about the patient matters more than a fancier architecture."
+   },
+   {
+    "show": "PPTX slide 8 (bars: MLP, GraphSAGE, GAT)",
+    "say": "A model with no graph, given the same inputs, ties v2, and so do standard GNNs. The graph mainly helps drug recommendation."
+   }
+  ]
+ },
+ {
+  "slide": 9,
+  "start": "3:39",
+  "end": "4:04",
+  "speaker": "Daksh",
+  "lines": [
+   {
+    "show": "PPTX slide 9 (right: '67.3 to 71.4' card)",
+    "say": "Readmission was our weakest task, so I added an adapter that gives its head discharge information. AUROC rises from 67.3 to 71.4."
+   },
+   {
+    "show": "PPTX slide 9 (chart: red bars falling to zero on the right)",
+    "say": "But the label explains why: it counts 15 days from admission, so a stay of 15 days or more can never be positive."
+   },
+   {
+    "show": "PPTX slide 9 (right: '+0.6' card)",
+    "say": "On a clinical 30-day label from discharge, the gain is only 0.6."
+   },
+   {
+    "show": "PPTX slide 9",
+    "say": "Shreel will cover new hospitals."
+   }
+  ]
+ },
+ {
+  "slide": 10,
+  "start": "4:04",
+  "end": "4:27",
+  "speaker": "Shreel",
+  "lines": [
+   {
+    "show": "PPTX slide 10 (bar chart)",
+    "say": "Thanks, Daksh. We tested on hospitals the model never saw, without retraining."
+   },
+   {
+    "show": "PPTX slide 10 (MIMIC-III and INSPIRE bars, then 'Why INSPIRE drops' card)",
+    "say": "v2 keeps 77.4 mean AUROC on MIMIC-III but drops to 65.3 on INSPIRE, where most quick readmissions are planned eye surgeries."
+   },
+   {
+    "show": "PPTX slide 10 (dark card at the bottom right)",
+    "say": "Finally, one five-task model on the combined graph, tested once, ties v2 on MIMIC-IV mortality, 0.808 versus 0.802, but ranks drugs worse."
+   },
+   {
+    "show": "PPTX slide 10",
+    "say": "Naimish will wrap up."
+   }
+  ]
+ },
+ {
+  "slide": 11,
+  "start": "4:27",
+  "end": "4:57",
+  "speaker": "Naimish",
+  "lines": [
+   {
+    "show": "PPTX slide 11 (green 'Completed' column)",
+    "say": "Thanks, Shreel. Completed: the replication, the leakage audit, v2 with ablations and baselines, new-hospital tests, the readmission study and the four-dataset model."
+   },
+   {
+    "show": "PPTX slide 11 (orange 'In progress' column)",
+    "say": "In progress: the test read for protocol v3, extra seeds for some baselines, and a separate drug head."
+   },
+   {
+    "show": "PPTX slide 11 (grey 'Not built' column)",
+    "say": "Not built: symptoms from clinical notes and event-level timestamps."
+   },
+   {
+    "show": "PPTX slide 11 (dark lesson bar)",
+    "say": "Our lesson: check the protocol before the model. We hope this helps make future comparisons more trustworthy. The code is at github.com/spate260-Patel/LPES. Thank you."
+   }
+  ]
+ }
+]

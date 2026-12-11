@@ -25,6 +25,7 @@ and HiRID data, processed graphs, checkpoints, predictions and logs are never co
 
 | Date | Branch | What it holds |
 |---|---|---|
+| 2026-12-10 | `results/p3-drug-only-test-2026-12-10` | Protocol v3 and drug-only one-time test results (frozen selections, summaries), GNN baselines seeds 613 and 614, 10 Dec progress deck, final demo deck and script (for mentor review) |
 | 2026-11-20 | `dataset-eda/mimic4-hirid-2026-11-20` | MIMIC-IV 3.1 and HiRID EDA write-ups, methods and next steps, aggregate-only audit helpers |
 | 2026-11-18 / 19 | `codex/hirid-recovery-and-benchmark` | HiRID archive recovery, audited ICU mortality comparisons, HiRID → v2 inputs with frozen missing-input diagnostics |
 

@@ -1,0 +1,42 @@
+{
+ "run": "p3_s612",
+ "frozen_at": "2026-12-10 (before any test-set read for this run)",
+ "checkpoints": [
+  "best_overall",
+  "best_mort",
+  "best_readm15_disch",
+  "best_los_admit",
+  "best_drug"
+ ],
+ "checkpoint_epochs": {
+  "best_overall": 15,
+  "best_mort": 7,
+  "best_readm15_disch": 12,
+  "best_los_admit": 50,
+  "best_drug": 50
+ },
+ "checkpoint_sha256": {
+  "best_overall": "e73261d2f80e2c6b512f890878e2803da6fb5b8a7ea0f5085f5d8cace7864d5c",
+  "best_mort": "5e509981c773fb07735a9f0e55cc4e258cc41eb458e12d97097e5b8894c81b6e",
+  "best_readm15_disch": "b176fcc45f94564ca3107a5cffa3beb4080dbb22ae70dad0f899f63ce03b01b2",
+  "best_los_admit": "424aa0024fcf4c25dac35d606652c787d011d38e0c50ccebe259e06439845ac8",
+  "best_drug": "51234324ee6fa7fb0439693c57534cb406c9a1ed6d36e415afa233c4bafae12a"
+ },
+ "config": "see run_manifest.json",
+ "primary_reporting": {
+  "mort": "best_mort",
+  "readm15_disch": "best_readm15_disch",
+  "los_admit": "best_los_admit",
+  "drug": "best_drug",
+  "single_model_summary": "best_overall"
+ },
+ "protocol": "v3 (METRICS_AND_SELECTION.md): no icu_los_24h; mortality batch allocation n^1.0; best_mort selected on MIMIC-IV validation only, min_delta 0.0036",
+ "declared_sensitivity": {
+  "mort": "best_overall, reported alongside as in p2."
+ },
+ "declared_ensemble": "Mean of the 3 seeds' (p3_s612/613/614) probabilities per task from the primary_reporting checkpoint (and best_overall); ensemble thresholds selected on the validation ensemble, never on test.",
+ "declared_v2_comparison": "Identical to p2: MIMIC-IV mortality on test admissions shared with v2, matched by hadm_id, paired patient-level bootstrap (1000), all shared and v2 core subset; drug on shared classes exploratory.",
+ "declared_p2_comparison": "p3 vs p2 ensembles on identical test targets for MIMIC-IV mortality (best_mort, best_overall), paired patient-level bootstrap of the AUROC difference. Reported whatever the outcome.",
+ "thresholds": "single checkpoints: validation thresholds stored in the checkpoint, never re-selected on test",
+ "rule": "Test results must not be used to choose any later configuration or checkpoint."
+}

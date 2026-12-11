@@ -6,7 +6,10 @@
    VALIDATION ensemble predictions (never on test).
 3. v2 vs v3, MIMIC-IV mortality (same y_mort label) on admissions shared by both test sets, matched by hadm_id; paired
    patient-level bootstrap (1000). Plus drug on shared visits and shared ATC-4 classes (exploratory).
-Writes results/combined_train_v3/test_summary/<split>_summary.{json,md}."""
+Writes results/combined_train_v3/test_summary/<split>_summary.{json,md} (p2) or <prefix>_<split>_summary.{json,md}.
+--prefix p3 / p3_task_drug (2026-12-10): same steps for that run family, restricted to the tasks and checkpoints in its
+SELECTION_FROZEN.json, plus 4. the declared comparison with the earlier family on identical targets (p3 vs p2 mortality;
+drug-only vs p3 joint drug), paired patient-level bootstrap."""
 import os, sys, json, argparse, numpy as np, pandas as pd
 from sklearn.metrics import roc_auc_score, average_precision_score
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -14,8 +17,11 @@ import metrics as M
 BASE = os.path.expanduser(os.environ.get("MIGHTEHR_BASE", "~/lpes/mightehr"))
 R = f"{BASE}/results/combined_train_v3"; GD = f"{BASE}/processed/combined_graph_v3"; P2 = f"{BASE}/processed/v2"
 ap = argparse.ArgumentParser(); ap.add_argument("--split", default="test", choices=["test", "val"]); ap.add_argument("--B", type=int, default=1000)
+ap.add_argument("--prefix", default="p2", choices=["p2", "p3", "p3_task_drug"])
 a = ap.parse_args()
-SEEDS = ["p2_s612", "p2_s613", "p2_s614"]
+FAM = lambda p: [f"{p}_s612", f"{p}_s613", f"{p}_s614"]
+SEEDS = FAM(a.prefix)
+COMPARE = {"p3": ("p2", "mort", ["best_mort", "best_overall"]), "p3_task_drug": ("p3", "drug", ["best_drug"])}.get(a.prefix)
 TASKS = {"mort": ("binary", "y_mort", ["mimic4", "inspire"]), "readm15_disch": ("binary", "y_readm15_disch", ["mimic4"]),
          "los_admit": ("ordinal", "y_los", ["mimic4", "inspire"]), "icu_los_24h": ("ordinal", "y_icu_los_24h", ["hirid"]),
          "drug": ("multilabel", None, ["mimic4", "inspire"])}
@@ -23,9 +29,12 @@ CLS = {"los_admit": list(range(10)), "icu_los_24h": list(range(1, 10))}
 PRIMARY = {"mort": "auroc", "readm15_disch": "auroc", "los_admit": "macro_f1", "icu_los_24h": "macro_f1", "drug": "micro_f1@thr"}
 for s in SEEDS: assert os.path.exists(f"{R}/{s}/SELECTION_FROZEN.json"), f"{s}: selection not frozen"
 FZ = {s: json.load(open(f"{R}/{s}/SELECTION_FROZEN.json")) for s in SEEDS}
+TASKS = {t: v for t, v in TASKS.items() if t in FZ[SEEDS[0]]["primary_reporting"]}
 PLAN = {t: FZ[SEEDS[0]]["primary_reporting"][t] for t in TASKS}
-CKS = [(t, PLAN[t], "primary") for t in TASKS] + [(t, "best_overall", "single model") for t in TASKS]
-CKS.append(("mort", "best_overall", "declared sensitivity"))
+for s in SEEDS: assert {t: FZ[s]["primary_reporting"][t] for t in TASKS} == PLAN, f"{s}: frozen plan differs between seeds"
+HAS_OVERALL = "best_overall" in FZ[SEEDS[0]]["checkpoints"]
+CKS = [(t, PLAN[t], "primary") for t in TASKS] + ([(t, "best_overall", "single model") for t in TASKS] if HAS_OVERALL else [])
+if HAS_OVERALL and "mort" in TASKS: CKS.append(("mort", "best_overall", "declared sensitivity"))
 V = pd.read_parquet(f"{GD}/visits.parquet", columns=["vid", "subject", "hadm_id", "split"]); L = pd.read_parquet(f"{GD}/labels.parquet")
 vocab = json.load(open(f"{R}/{SEEDS[0]}/drug_label_vocab.json")); a2i = {c: i for i, c in enumerate(vocab)}
 for s in SEEDS: assert json.load(open(f"{R}/{s}/drug_label_vocab.json")) == vocab
@@ -48,9 +57,9 @@ def score(t, y, p, thr):
     r = M.multilabel(y, p, thr)
     au = [roc_auc_score(u, w) for u, w in zip(y, p) if 0 < u.sum() < len(u)]; apv = [average_precision_score(u, w) for u, w in zip(y, p) if u.sum() > 0]
     r["visit_auroc"], r["visit_ap"] = float(np.mean(au)), float(np.mean(apv)); return r
-def ens(t, ck, d, split):
+def ens(t, ck, d, split, seeds=None):
     vs, ps = None, []
-    for s in SEEDS:
+    for s in (seeds or SEEDS):
         v, p = pred(s, ck, f"{t}/{d}", split); assert vs is None or np.array_equal(v, vs), "seed target sets differ"; vs = v; ps.append(p)
     return vs, np.mean(ps, 0)
 def boot_groups(subj):
@@ -105,7 +114,7 @@ if a.split == "test":
     v2 = pd.DataFrame({"hadm_id": lab2.hadm_id.values[idx2][m2].astype("int64"), "y2": lab2.y_mort.values[idx2][m2].astype(int),
                        "core": lab2.core_mr.values[idx2][m2].astype(bool), "p2": np.mean([p["mort"][m2] for p in P], 0),
                        **{f"p2_{i}": p["mort"][m2] for i, p in enumerate(P)}})
-    for ck in [PLAN["mort"], "best_overall"]:
+    for ck in ([PLAN["mort"], "best_overall"] if "mort" in TASKS else []):
         v3s = {}
         vt, pt = ens("mort", ck, "mimic4", "test")
         df3 = pd.DataFrame({"hadm_id": pd.to_numeric(V.hadm_id.values[vt]).astype("int64"), "subject": V.subject.values[vt],
@@ -129,26 +138,52 @@ if a.split == "test":
         log(f"[v2 vs v3] {ck}: shared {len(J)} of v2 {len(v2)} / v3 {len(df3)}; label agreement {agree:.4f}")
         out["v2_comparison"][f"mort|{ck}"] = res
     # drug, exploratory: shared visits, shared ATC-4 classes, v3 labels as the common ground truth
-    voc2 = json.load(open(f"{P2}/drug_vocab_v2.json")); shared = sorted(set(voc2) & set(vocab))
-    i2 = [voc2.index(c) for c in shared]; i3 = [vocab.index(c) for c in shared]
-    vt, pt = ens("drug", PLAN["drug"], "mimic4", "test")
-    h3 = pd.Series(np.arange(len(vt)), index=pd.to_numeric(V.hadm_id.values[vt]).astype("int64"))
-    h2 = pd.Series(np.arange(len(idx2)), index=lab2.hadm_id.values[idx2].astype("int64"))
-    hs = np.intersect1d(h3.index.values, h2.index.values)
-    Y = labels("drug", vt)[h3[hs].values][:, i3]; ok = Y.any(1) & ~Y.all(1); Y = Y[ok]
-    p3 = pt[h3[hs].values][:, i3][ok]; p2 = np.mean([p["drug"] for p in P], 0)[h2[hs].values][:, i2][ok]
-    f = lambda Pm: (float(np.mean([roc_auc_score(u, w) for u, w in zip(Y, Pm)])), float(np.mean([average_precision_score(u, w) for u, w in zip(Y, Pm)])))
-    (a3, ap3), (a2_, ap2) = f(p3), f(p2)
-    out["v2_comparison"]["drug_exploratory"] = {"shared_classes": len(shared), "v2_classes": len(voc2), "v3_classes": len(vocab),
-        "shared_visits": int(ok.sum()), "v3_visit_auroc": a3, "v2_visit_auroc": a2_, "v3_visit_ap": ap3, "v2_visit_ap": ap2}
-    log(f"[v2 vs v3] drug exploratory: {len(shared)} shared classes, {int(ok.sum())} visits | AUROC v3 {a3:.4f} v2 {a2_:.4f} | AP v3 {ap3:.4f} v2 {ap2:.4f}")
+    if "drug" in TASKS:
+        voc2 = json.load(open(f"{P2}/drug_vocab_v2.json")); shared = sorted(set(voc2) & set(vocab))
+        i2 = [voc2.index(c) for c in shared]; i3 = [vocab.index(c) for c in shared]
+        vt, pt = ens("drug", PLAN["drug"], "mimic4", "test")
+        h3 = pd.Series(np.arange(len(vt)), index=pd.to_numeric(V.hadm_id.values[vt]).astype("int64"))
+        h2 = pd.Series(np.arange(len(idx2)), index=lab2.hadm_id.values[idx2].astype("int64"))
+        hs = np.intersect1d(h3.index.values, h2.index.values)
+        Y = labels("drug", vt)[h3[hs].values][:, i3]; ok = Y.any(1) & ~Y.all(1); Y = Y[ok]
+        p3 = pt[h3[hs].values][:, i3][ok]; p2 = np.mean([p["drug"] for p in P], 0)[h2[hs].values][:, i2][ok]
+        f = lambda Pm: (float(np.mean([roc_auc_score(u, w) for u, w in zip(Y, Pm)])), float(np.mean([average_precision_score(u, w) for u, w in zip(Y, Pm)])))
+        (a3, ap3), (a2_, ap2) = f(p3), f(p2)
+        out["v2_comparison"]["drug_exploratory"] = {"shared_classes": len(shared), "v2_classes": len(voc2), "v3_classes": len(vocab),
+            "shared_visits": int(ok.sum()), "v3_visit_auroc": a3, "v2_visit_auroc": a2_, "v3_visit_ap": ap3, "v2_visit_ap": ap2}
+        log(f"[v2 vs v3] drug exploratory: {len(shared)} shared classes, {int(ok.sum())} visits | AUROC v3 {a3:.4f} v2 {a2_:.4f} | AP v3 {ap3:.4f} v2 {ap2:.4f}")
+
+# ---- 4. declared comparison with the earlier run family on identical targets (p3 vs p2 mortality; drug-only vs p3 joint drug)
+if COMPARE:
+    ref, t, cks = COMPARE; RS = FAM(ref); out["family_comparison"] = {}
+    for s in RS: assert os.path.exists(f"{R}/{s}/{a.split}_pred_{cks[0]}.npz"), f"{s}: no {a.split} predictions for {cks[0]}"
+    for ck in cks:
+        for d in TASKS[t][2]:
+            vn, pn = ens(t, ck, d, a.split); vo, po = ens(t, ck, d, a.split, seeds=RS)
+            assert np.array_equal(vn, vo), f"{t}/{d}: target sets differ between {a.prefix} and {ref}"
+            y = labels(t, vn); n, order, starts = boot_groups(V.subject.values[vn])
+            if TASKS[t][0] == "binary":
+                stat = lambda i, P: roc_auc_score(y[i], P[i]); name = "auroc"; ok = lambda i: 0 < y[i].sum() < len(i)
+            else:   # per-visit AP, visits with >= 1 positive class
+                keep_ = y.any(1); apn = np.full(len(y), np.nan); apo = apn.copy()
+                apn[keep_] = [average_precision_score(u, w) for u, w in zip(y[keep_], pn[keep_])]
+                apo[keep_] = [average_precision_score(u, w) for u, w in zip(y[keep_], po[keep_])]
+                pn, po = apn, apo; stat = lambda i, P: float(np.nanmean(P[i])); name = "visit_ap"; ok = lambda i: True
+            full = np.arange(len(y)); dn, do = stat(full, pn), stat(full, po); bs = []
+            for _ in range(a.B):
+                i = boot_idx(rng, n, order, starts)
+                if ok(i): bs.append(stat(i, pn) - stat(i, po))
+            r = {"metric": name, a.prefix: dn, ref: do, "diff": dn - do, "ci95": [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))], "n": len(y)}
+            out["family_comparison"][f"{t}/{d}|{ck}"] = r
+            log(f"[{a.prefix} vs {ref}] {t}/{d:8s} {ck:14s} {name} {dn:.4f} vs {do:.4f} diff {dn - do:+.4f} CI {r['ci95']}")
 
 os.makedirs(f"{R}/test_summary", exist_ok=True)
-json.dump(out, open(f"{R}/test_summary/{a.split}_summary.json", "w"), indent=1, default=float)
-L_ = [f"# combined_train_v3 {a.split} summary (3 seeds)", "", "| Role | Task / dataset | Checkpoint | Metric | Mean ± SD | Per seed | 3-seed ensemble |", "|---|---|---|---|---|---|---|"]
+STEM = f"{R}/test_summary/{a.split}_summary" if a.prefix == "p2" else f"{R}/test_summary/{a.prefix}_{a.split}_summary"
+json.dump(out, open(f"{STEM}.json", "w"), indent=1, default=float)
+L_ = [f"# combined_train_v3 {a.prefix} {a.split} summary (3 seeds)", "", "| Role | Task / dataset | Checkpoint | Metric | Mean ± SD | Per seed | 3-seed ensemble |", "|---|---|---|---|---|---|---|"]
 for k, v in out["per_seed"].items():
     role, td, ck = k.split("|"); e = out["ensemble"].get(k, {}).get(v["metric"])
     ps = ", ".join(f"{x:.4f}" for x in v["per_seed"].values() if x is not None)
     L_.append(f"| {role} | {td} | {ck} | {v['metric']} | {v['mean']:.4f} ± {v['sd']:.4f} | {ps} | {e:.4f} |" if v["mean"] is not None and e is not None else f"| {role} | {td} | {ck} | {v['metric']} | undefined | | |")
-open(f"{R}/test_summary/{a.split}_summary.md", "w").write("\n".join(L_) + "\n")
-log("wrote", f"{R}/test_summary/{a.split}_summary.json and .md")
+open(f"{STEM}.md", "w").write("\n".join(L_) + "\n")
+log("wrote", f"{STEM}.json and .md")

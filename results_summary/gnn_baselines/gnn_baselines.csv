@@ -1,8 +1,8 @@
 model,seeds,Mortality,Readmission,Length of stay,Drug AUROC,Drug AUPR,Mean AUROC,Mortality sd,Readmission sd,Length of stay sd,Drug AUROC sd,Drug AUPR sd,Mean AUROC sd,mean AUROC vs v2,verdict
 v2 (relation-aware graph transformer),3,80.22,67.63,81.97,96.07,64.92,81.47,0.38,0.39,0.29,0.23,1.22,0.08,,
-GCN (relation-agnostic),1,78.79,66.14,81.99,96.36,66.6,80.82,,,,,,,-0.65,v2 better
-R-GCN (relation-specific),1,79.29,67.09,82.55,96.49,67.32,81.35,,,,,,,-0.12,same within noise
-GraphSAGE (mean),1,80.07,67.79,82.68,96.48,67.39,81.76,,,,,,,0.28,baseline better
-GAT (8 heads),1,80.43,67.55,82.51,96.47,67.28,81.74,,,,,,,0.27,baseline better
+GCN (relation-agnostic),3,79.52,66.85,81.91,96.31,66.25,81.15,0.63,0.65,0.3,0.14,0.72,0.29,-0.32,v2 better
+R-GCN (relation-specific),3,79.47,67.11,82.44,96.43,66.99,81.36,0.2,0.17,0.18,0.06,0.3,0.03,-0.11,same within noise
+GraphSAGE (mean),3,80.19,67.89,82.56,96.45,67.26,81.77,0.44,0.1,0.13,0.05,0.33,0.06,0.3,baseline better
+GAT (8 heads),3,79.66,67.01,82.31,96.4,66.85,81.35,1.03,0.53,0.29,0.09,0.51,0.35,-0.12,same within noise
 "MLP, no graph",3,80.04,67.26,83.45,95.02,60.58,81.44,0.4,0.47,0.09,0.1,0.46,0.15,-0.03,same within noise
 "Gradient boosting, no graph",1,80.83,67.54,82.64,,,,,,,,,,,
