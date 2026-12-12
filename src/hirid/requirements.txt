@@ -1,0 +1,2 @@
+# Install into the existing mightehr environment; core dependencies are in ../../requirements.txt.
+duckdb>=1.1,<2
