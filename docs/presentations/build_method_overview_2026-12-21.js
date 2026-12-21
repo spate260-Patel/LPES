@@ -30,26 +30,25 @@ tx(s, "One method for many clinical prediction tasks, across hospitals and count
 tx(s, "LPES · CSE 576 · December 2026", { x: 0.8, y: 5.0, w: 11.7, h: 0.5, fontSize: 16, color: GREY });
 s.addNotes("This deck summarises what we built: a leak-free, graph-based way to learn from hospital records that works for many prediction tasks and across datasets from three countries.");
 
-// 2. The problem
-s = add("Why EHR prediction needs a trustworthy method");
+// 2. The challenge
+s = add("The challenge: EHR models rarely travel");
 tx(s, bl([
-  "Hospitals record diagnoses, procedures, drugs, labs and visits for every patient: a rich source for predicting outcomes",
-  "Published EHR models often report scores that the data does not really support",
-  "The leading graph method, MiGHT-EHR, reports 84.7 mean AUROC; we found six data leaks in its evaluation (future visits, test patients in training, test-set model selection)",
-  "With the leaks removed, the same method scores 78.4: an honest baseline",
-  "Our goal: a method that is accurate, honest by design, and reusable for any EHR task and any hospital",
+  "Every hospital records diagnoses, procedures, drugs, labs and visits, but with different coding systems, languages and drug formularies",
+  "Most published EHR models are built for one dataset and one task",
+  "Evaluation shortcuts (data leaks) make many reported scores look better than they are",
+  "Our goal: one accurate, leak-free method that works on any EHR dataset and for any prediction task",
 ], 18), { x: 0.6, y: 1.5, w: 7.6, h: 5.2 });
-bigNum(s, 8.7, 1.6, 4.0, "6 leaks", "found and fixed in the published evaluation protocol");
-bigNum(s, 8.7, 3.8, 4.0, "84.7 → 78.4", "the published method's score once the leaks are removed");
-s.addNotes("We first replicated MiGHT-EHR exactly on MIMIC-IV 3.1 and reproduced its 84.7. We then audited the protocol and found six leaks; removing them gives 78.4. That honest number is the bar our method is compared against.");
+bigNum(s, 8.7, 1.6, 4.0, "4 datasets", "from the USA, South Korea and Switzerland in one model");
+bigNum(s, 8.7, 3.8, 4.0, "757,371", "hospital visits in one leak-free patient graph");
+s.addNotes("The problem we set out to solve: EHR data is rich but fragmented, and most models are tied to one dataset and one task. We built a method that is accurate, leak-free by design, and works across hospitals and tasks.");
 
 // 3. What we built
 s = add("What we built");
 const steps = [
-  ["1. Replicate", "Exact copy of MiGHT-EHR on MIMIC-IV; dataset counts match the paper"],
-  ["2. Audit", "Six leakage routes found and fixed; patient-level splits, validation-only selection"],
-  ["3. Improve", "Richer patient information, a better graph and a relation-aware graph transformer"],
-  ["4. Scale", "One graph over four hospital datasets from the USA, South Korea and Switzerland"],
+  ["1. Starting point", "Reproduced MiGHT-EHR, a published graph method, and made its evaluation leak-free"],
+  ["2. Better model", "Richer patient information, a new graph design and a relation-aware graph transformer"],
+  ["3. All datasets", "One graph over MIMIC-IV, MIMIC-III, INSPIRE and HiRID with shared codes, drugs and labs"],
+  ["4. Many tasks", "Mortality, readmission, length of stay, drug recommendation and ICU stay from one model"],
 ];
 steps.forEach(([h, b], i) => {
   const x = 0.6 + i * 3.1;
@@ -62,7 +61,7 @@ tx(s, bl([
   "757,371 hospital visits in one graph, 10 node types, 44 relation types, 44 of 44 automated leak and integrity checks passed",
   "Every result: 3 random seeds, model choices frozen before the test set is read, test read once",
 ], 16), { x: 0.6, y: 5.0, w: 12.1, h: 1.6 });
-s.addNotes("Four stages. The last stage merges MIMIC-IV and MIMIC-III (USA), INSPIRE (Seoul National University Hospital, South Korea) and HiRID (Bern, Switzerland) into a single graph.");
+s.addNotes("The replication was only the starting point: it gave us a fair baseline (78.4 mean AUROC once six evaluation leaks were removed). Most of the work went into stages 2-4: a better model, one graph that merges MIMIC-IV and MIMIC-III (USA), INSPIRE (Seoul National University Hospital, South Korea) and HiRID (Bern, Switzerland), and one model trained for several tasks at once.");
 
 // 4. How the method works
 s = add("How the method works");
@@ -93,7 +92,7 @@ tbl(s, [
 ], { x: 0.6, y: 1.5, w: 8.2, colW: [3.4, 1.8, 1.5, 1.5], rowH: 0.6 });
 bigNum(s, 9.2, 1.5, 3.5, "+3.0", "mean AUROC over the published method on the same test patients");
 bigNum(s, 9.2, 3.65, 3.5, "4 of 4", "tasks improved, every gain statistically significant");
-tx(s, "MIMIC-IV test set. Both methods use the same patients, labels and leak-free rules. Our method: mean of 3 seeds (± 0.08).", { x: 0.6, y: 5.6, w: 12.1, h: 0.6, fontSize: 14, color: GREY });
+tx(s, "MIMIC-IV test set. MiGHT-EHR (our leak-free starting point) and our method use the same patients and labels. Our method: mean of 3 seeds (± 0.08).", { x: 0.6, y: 5.6, w: 12.1, h: 0.6, fontSize: 14, color: GREY });
 s.addNotes("Gains per task are measured on identical test visits with paired bootstrap tests; all four are significant. The comparison is against MiGHT-EHR run under the same honest protocol.");
 
 // 6. Four-dataset model
