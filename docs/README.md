@@ -2,6 +2,7 @@
 
 | File | What it is |
 |---|---|
+| `presentations/LPES_Method_Overview_2026-12-21.pptx`, `presentations/build_method_overview_2026-12-21.js` | 10-slide plain overview of the method: what we built, results vs the published method, extension to other hospitals and tasks |
 | `presentations/LPES_Progress_Update_2026-12-10.pptx` | **latest** progress update: adds the protocol v3 test (beats v2 on mortality), the drug-only test and the 3-seed GNN baselines |
 | `presentations/build_progress_update_2026-12-10.js`, `presentations/data/p2p3_612_full.json` | script and aggregate validation curves that generate it |
 | `presentations/LPES_Final_Demo_2026-12-09.pptx`, `presentations/LPES_Final_Demo_Script.md` | final demo recording deck and speaker script, as recorded (numbers as of 8 Dec) |
